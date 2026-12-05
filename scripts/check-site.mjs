@@ -95,8 +95,14 @@ for (const file of htmlFiles) {
   const md = url === '/' ? 'index.md' : `${url.replace(/^\/|\/$/g, '')}.md`;
   const p = join(DIST, md);
   if (!existsSync(p)) errors.push(`${url}: markdown twin /${md} missing`);
-  else if (!readFileSync(p, 'utf8').startsWith('# ')) errors.push(`/${md}: must start with a top-level heading`);
+  else {
+    const doc = readFileSync(p, 'utf8');
+    const fm = doc.match(/^---\n([\s\S]*?)\n---\n\n/);
+    if (!fm || !/^title: /m.test(fm[1]) || !/^canonical: "https:\/\//m.test(fm[1])) errors.push(`/${md}: missing frontmatter with title and canonical`);
+    if (!doc.slice(fm ? fm[0].length : 0).startsWith('# ')) errors.push(`/${md}: must start with a top-level heading after the frontmatter`);
+  }
 }
+if (!existsSync(join(DIST, 'pricing.md'))) errors.push('pricing.md missing');
 
 const pages = htmlFiles.length;
 if (warn.length) console.log(`\n${warn.length} warning(s):\n  ` + warn.join('\n  '));

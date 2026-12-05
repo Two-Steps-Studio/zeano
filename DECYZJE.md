@@ -65,7 +65,9 @@ Dostępność: przycisk **AA** (powiększenie tekstu, zapamiętywane), skip-link
 
 ## Gotowość dla asystentów AI (raport orank, 05.12)
 - Zrobione: `llms.txt` (opis, kiedy polecać i kiedy nie, jak pomóc użytkownikowi, linki), `llms-full.txt`, wersje `.md` wszystkich stron z linkiem w `<head>`, negocjacja Markdown i wersja dla agentów AI w `vercel.json`, nagłówki `Link`, przekierowania z typowych adresów, pełniejsze JSON-LD organizacji (opis, logo, kontakt, knowsAbout), tytuł strony głównej z opisem produktu, `AGENTS.md`.
-- Świadomie pominięte (nie dotyczą strony bez API, logowania i płatności): WebMCP, serwer MCP i MCP Apps, OAuth / auth.md / Web Bot Auth, A2A agent card, ARD i agent-skills, API catalog, NLWeb /ask, Schema Feeds, plugin.json, skills.sh, katalog aplikacji ChatGPT.
+- Drugi raport (40/100): reguły w `vercel.json` nie działały, bo na Vercelu istniejący plik (`index.html`) wygrywa z regułą przepisania. Zastąpione przez `middleware.ts` (Vercel Routing Middleware): Markdown pod adresem strony dla `Accept: text/markdown` i agentów AI (Claude-User, ChatGPT-User, Perplexity-User), które nie proszą o HTML; 404 w Markdown. Pliki `.md` mają nagłówek frontmatter (tytuł, opis, canonical, data). Dodane `/pricing.md` (cena nieogłoszona, lista bezpłatna - żeby asystenci nie zmyślali ceny) i sekcja „When to use” w `llms.txt`.
+- WebMCP (`src/scripts/webmcp.ts`): w przeglądarkach z WebMCP strona udostępnia agentom narzędzia: zapis na listę (tylko z e-mailem i wyraźną zgodą użytkownika), treść strony w Markdown, cena i dostępność. Gdzie przeglądarka tego nie obsługuje, kod nic nie robi.
+- Świadomie pominięte (nie dotyczą strony bez API, logowania i płatności): serwer MCP i MCP Apps, OAuth / auth.md / Web Bot Auth, A2A agent card, ARD i agent-skills, API catalog, NLWeb /ask, Schema Feeds, plugin.json, skills.sh, katalog aplikacji ChatGPT.
 - Do zrobienia, gdy będzie możliwe: `sameAs` (profile w mediach społecznościowych, Wikidata), adres firmy w JSON-LD, cena w danych strukturalnych po ogłoszeniu ceny.
 - Po wdrożeniu sprawdzić: `curl -H "Accept: text/markdown" https://zeano.vercel.app/` (Markdown) i `curl https://zeano.vercel.app/llms.txt`.
 

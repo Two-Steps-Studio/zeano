@@ -155,6 +155,10 @@ const ld = [org, website, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd
 
     <script>
       import { submitForm, type FormKind } from '../scripts/submit';
+      import { registerWebMcpTools } from '../scripts/webmcp';
+
+      // --- WebMCP tools for browser agents (only where supported) ---
+      registerWebMcpTools();
 
       // --- Header state on scroll ---
       const header = document.querySelector<HTMLElement>('[data-header]');

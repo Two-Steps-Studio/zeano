@@ -25,7 +25,9 @@ npm run check     # build + quality gate (scripts/check-site.mjs) - run before e
 - `src/data/site.ts` - owner, contacts, menu, finishes, FAQ, waitlist milestone. `src/data/brand.ts` - brand tokens.
 - `src/scripts/submit.ts` - the only place forms send data (`PUBLIC_FORMS_ENDPOINT`).
 - `src/middleware.ts` - Polish typography (non-breaking space after one-letter words), build time.
-- `integrations/agent-docs.mjs` - generates `/llms.txt`, `/llms-full.txt` and a `.md` twin of every page at build time.
+- `integrations/agent-docs.mjs` - generates `/llms.txt`, `/llms-full.txt`, `/pricing.md` and a `.md` twin (with frontmatter) of every page at build time.
+- `middleware.ts` (repo root) - Vercel Routing Middleware, not part of Astro: serves the `.md` twin at the page URL for `Accept: text/markdown` and AI agents, Markdown 404s.
+- `src/scripts/webmcp.ts` - WebMCP tools for browser agents (waitlist sign-up with consent, page Markdown, pricing).
 - `brand/` - render pipeline (Blender), simulator screens, logo source. `public/renders`, `public/spin` - generated product images.
 - `/marka` - internal brand guidelines page (noindex). Read it before adding colours, type or components.
 
