@@ -1,0 +1,261 @@
+---
+import Base from '../layouts/Base.astro';
+import Device from '../components/Device.astro';
+import QuickWaitlist from '../components/QuickWaitlist.astro';
+import Spin360 from '../components/Spin360.astro';
+import ShareButton from '../components/ShareButton.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { variants, waitlist } from '../data/site';
+import { langFromUrl } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const hasSpin = existsSync(join(process.cwd(), 'public', 'spin', 'kreda', '00.webp'));
+const pct = waitlist.current > 0 ? Math.min(100, Math.round((waitlist.current / waitlist.goal) * 100)) : 0;
+const fmt = (n: number) => n.toLocaleString(lang === 'pl' ? 'pl-PL' : 'en-GB');
+const T = {
+  pl: {
+    title: 'Sklep', desc: 'Warianty ZEANO Pocket: Kreda, Grafit i Szałwia. Sprzedaż ruszy po osiągnięciu progu listy oczekujących - zapisz się bezpłatnie.',
+    h1: 'Wybierz swoje ZEANO Pocket.',
+    kicker: 'Pierwsza edycja', price: 'Cena zostanie ogłoszona przed startem sprzedaży', finish: 'Wykończenie:',
+    incl: ['ZEANO Pocket', 'Kabel USB-C do ładowania', 'Dostęp do aplikacji rodziny', 'Krótka instrukcja obrazkowa'],
+    intro: 'Kompaktowe urządzenie do rozmów z bliskimi i najważniejszych codziennych spraw. Działa samodzielnie - z własną kartą SIM - a rodzina ustawia wszystko na odległość w aplikacji.',
+    highlights: [
+      ['Ekran 2,8″', 'Wysoki kontrast, duże kafelki, pełne słowa zamiast ikon'],
+      ['6 przycisków i pokrętło', 'Zawsze w tym samym miejscu, wyczuwalne pod palcem'],
+      ['Karta SIM i Wi-Fi', 'Dzwoni i odbiera bez smartfona'],
+      ['Ładowanie USB-C', 'Wbudowany akumulator na codzienne użycie'],
+    ],
+    details: [
+      ['W zestawie', 'incl'],
+      ['Co potrafi', ['Rozmowy z kontaktami ze zdjęciami - zielony przycisk dzwoni i odbiera', 'Przypomnienia o lekach, posiłkach i wizytach z „Zrobione” i „Później”', 'Wiadomości od rodziny i oddzwonienie jednym naciśnięciem', 'Radio i muzyka dodane przez bliskich', 'Zegar z porą dnia i pogoda z jedną radą na dziś']],
+      ['Dostępność', ['Duży tekst i tryb wysokiego kontrastu', 'Filtr drżenia dłoni i blokady przycisków', 'Tryb jednego przycisku dla osób, którym trudno trafić', 'Automatyczne odbieranie od wybranych osób']],
+      ['Dane techniczne (prototyp)', ['Wymiary: 126 × 79 × 39 mm, wersja docelowa będzie smuklejsza', 'Ekran: 2,8″, 320 × 240 px', 'Łączność: sieć komórkowa (karta SIM) i Wi-Fi', 'Sterowanie: 6 przycisków, pokrętło głośności', 'Zasilanie: akumulator, gniazdo USB-C', 'Aktualizacje: przez Wi-Fi, z możliwością powrotu do poprzedniej wersji']],
+    ],
+    toOpen: 'Do otwarcia sprzedaży', goal: (n: string) => `Próg: ${n} osób`, progress: 'Postęp listy oczekujących',
+    buy: 'Kup teraz - wkrótce', buyWhy: 'Zakup jest jeszcze niedostępny. Zapisz się, a dostaniesz dostęp jako pierwsza osoba - z wybranym wykończeniem.',
+    galH: 'W codziennym użyciu',
+    gal: [
+      ['ZEANO Pocket w kolorze Kreda, widok z przodu', 'Przód: ekran, przyciski boczne i dolny rząd'],
+      ['ZEANO Pocket w kolorze Grafit z pokrętłem głośności', 'Bok: pokrętło głośności'],
+      ['ZEANO Pocket leżący na stole z przypomnieniem o lekach', 'Na stole albo w dłoni'],
+    ],
+    assureLabel: 'Zasady zakupów',
+    assure: [['Bez zobowiązań', 'Rezerwacja jest bezpłatna. Nie pobieramy żadnych opłat.'], ['Pierwszeństwo', 'Osoby z listy zamówią urządzenie przed wszystkimi innymi.'], ['Pomoc przy starcie', 'Pomożemy skonfigurować urządzenie - Tobie lub Twoim bliskim.']],
+  },
+  en: {
+    title: 'Shop', desc: 'ZEANO Pocket finishes: Chalk, Graphite and Sage. Sales open once the waitlist reaches its milestone - join for free.',
+    h1: 'Choose your ZEANO Pocket.',
+    kicker: 'First edition', price: 'The price will be announced before sales open', finish: 'Finish:',
+    incl: ['ZEANO Pocket', 'USB-C charging cable', 'Access to the family app', 'Short picture guide'],
+    intro: 'A compact device for calls with loved ones and the most important everyday things. It works on its own - with its own SIM card - and the family sets everything up from a distance in the app.',
+    highlights: [
+      ['2.8″ screen', 'High contrast, large tiles, full words instead of icons'],
+      ['6 buttons and a dial', 'Always in the same place, easy to feel'],
+      ['SIM card and Wi-Fi', 'Calls and answers without a smartphone'],
+      ['USB-C charging', 'Built-in battery for everyday use'],
+    ],
+    details: [
+      ['In the box', 'incl'],
+      ['What it does', ['Calls with photo contacts - the green button calls and answers', 'Reminders for medication, meals and appointments with “Done” and “Later”', 'Messages from family and a call back with one press', 'Radio and music added by loved ones', 'A clock with the time of day and weather with one tip for today']],
+      ['Accessibility', ['Large text and a high-contrast mode', 'Hand-tremor filter and button locks', 'One-button mode for people who find it hard to hit the buttons', 'Auto-answer for chosen people']],
+      ['Technical data (prototype)', ['Size: 126 × 79 × 39 mm, the final version will be slimmer', 'Screen: 2.8″, 320 × 240 px', 'Connectivity: mobile network (SIM card) and Wi-Fi', 'Controls: 6 buttons, volume dial', 'Power: rechargeable battery, USB-C port', 'Updates: over Wi-Fi, with roll-back to the previous version']],
+    ],
+    toOpen: 'Until sales open', goal: (n: string) => `Milestone: ${n} people`, progress: 'Waitlist progress',
+    buy: 'Buy now - coming soon', buyWhy: 'Purchasing is not available yet. Sign up and you will get access first - in your chosen finish.',
+    galH: 'In everyday use',
+    gal: [
+      ['ZEANO Pocket in Chalk, front view', 'Front: screen, side buttons and bottom row'],
+      ['ZEANO Pocket in Graphite with the volume dial', 'Side: the volume dial'],
+      ['ZEANO Pocket on a table with a medication reminder', 'On the table or in your hand'],
+    ],
+    assureLabel: 'Purchase terms',
+    assure: [['No obligation', 'Reserving is free. We do not charge anything.'], ['Priority', 'People on the list can order before anyone else.'], ['Help getting started', 'We will help set up the device - for you or your loved ones.']],
+  },
+}[lang];
+---
+<Base title={T.title} description={T.desc} image="/og/zeano-og-shop.png" stickyCta>
+  <section class="shop-hero">
+    <div class="wrap">
+      <div class="head">
+        <h1 class="h-l">{T.h1}</h1>
+        {(T as { lead?: string }).lead && <p class="lead">{(T as { lead?: string }).lead}</p>}
+      </div>
+
+      <div class="product" data-product>
+        <div class:list={['stage', { 'stage-spin': hasSpin }]}>
+          {hasSpin ? <Spin360 variant="kreda" /> : variants.map((v, i) => (
+            <div class:list={['stage-item', { active: i === 0 }]} data-stage={v.id} aria-hidden={i !== 0 ? 'true' : undefined}>
+              <Device variant={v.id} view="hero" eager={i === 0} />
+            </div>
+          ))}
+        </div>
+
+        <div class="panel">
+          <p class="kicker">{T.kicker}</p>
+          <h2 class="h-m">ZEANO Pocket</h2>
+          <p class="price">{T.price}</p>
+          <p class="intro">{T.intro}</p>
+          <ul class="hl">
+            {T.highlights.map(([h, d]) => <li><strong>{h}</strong><span>{d}</span></li>)}
+          </ul>
+
+          <fieldset class="swatches">
+            <legend>{T.finish} <strong data-variant-name>{variants[0].name[lang]}</strong></legend>
+            <div class="sw-row">
+              {variants.map((v, i) => (
+                <label class="sw">
+                  <input type="radio" name="variant" value={v.id} checked={i === 0} data-name={v.name[lang]} data-note={v.note[lang]} />
+                  <span class="dot" style={`--c:${v.body}`}></span>
+                  <span class="sr-only">{v.name[lang]} - {v.note[lang]}</span>
+                </label>
+              ))}
+            </div>
+            <p class="note" data-variant-note>{variants[0].note[lang]}</p>
+          </fieldset>
+
+          <div class="specs">
+            {T.details.map(([h, body], i) => (
+              <details class="spec" open={i === 0}>
+                <summary><span>{h}</span><i aria-hidden="true"></i></summary>
+                <ul class="incl">
+                  {(body === 'incl' ? T.incl : (body as string[])).map((x) => <li>{x}</li>)}
+                </ul>
+              </details>
+            ))}
+          </div>
+
+          <div class="milestone">
+            <div class="m-top">
+              <span>{T.toOpen}</span>
+              <span>{pct > 0 ? `${fmt(waitlist.current)} / ${fmt(waitlist.goal)}` : T.goal(fmt(waitlist.goal))}</span>
+            </div>
+            <div class="m-bar" role="progressbar" aria-label={T.progress} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct}>
+              <i style={`width:${Math.max(pct, 3)}%`}></i>
+            </div>
+          </div>
+
+          <div class="buy">
+            <button class="btn" type="button" disabled aria-describedby="buy-why">{T.buy}</button>
+            <p class="form-note" id="buy-why">{T.buyWhy}</p>
+          </div>
+          <QuickWaitlist id="shop" source="sklep" showMore={false} />
+          <div class="share-row"><ShareButton /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight gallery" aria-labelledby="gal-title">
+    <div class="wrap">
+      <h2 id="gal-title" class="h-m reveal">{T.galH}</h2>
+      <div class="gal-grid rail">
+        <figure class="gal reveal"><Device variant="kreda" view="front" label={T.gal[0][0]} /><figcaption>{T.gal[0][1]}</figcaption></figure>
+        <figure class="gal reveal" style="--d:.08s"><Device variant="grafit" view="volume" label={T.gal[1][0]} /><figcaption>{T.gal[1][1]}</figcaption></figure>
+        <figure class="gal reveal" style="--d:.16s"><Device variant="kreda" view="top" label={T.gal[2][0]} /><figcaption>{T.gal[2][1]}</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight assure" aria-label={T.assureLabel}>
+    <div class="wrap as-grid">
+      {T.assure.map(([h, p], i) => <div class="reveal" style={`--d:${i * 0.08}s`}><h3 class="h-s">{h}</h3><p class="muted">{p}</p></div>)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .shop-hero { padding-top: clamp(120px, 14vw, 170px); padding-bottom: 40px; }
+  .head { display: grid; gap: 20px; max-width: 760px; margin-bottom: clamp(40px, 5vw, 64px); }
+
+  .product { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+  .stage { position: relative; display: grid; place-items: center; min-height: 620px; border-radius: var(--radius-xl); background: radial-gradient(circle at 50% 60%, #fff, #E9E9E5 75%); overflow: hidden; }
+  .stage-item { grid-area: 1 / 1; width: min(92%, 680px); opacity: 0; transform: translateY(24px) scale(.96); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+  .stage-item.active { opacity: 1; transform: none; }
+  .stage-spin { align-content: center; padding: clamp(12px, 3vw, 32px) clamp(8px, 2vw, 24px) 24px; min-height: 0; }
+  .product { align-items: start; }
+  .stage-spin { position: sticky; top: 100px; }
+  .intro { color: var(--text-2); line-height: 1.6; }
+  .share-row { padding-top: 18px; border-top: 1px solid var(--line); }
+  .hl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hl li { display: grid; gap: 2px; padding: 14px 16px; border-radius: var(--radius-s); background: var(--soft-white); }
+  .hl strong { font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em; }
+  .hl span { font-size: .8125rem; color: var(--text-2); line-height: 1.45; }
+  .specs { border-top: 1px solid var(--line); }
+  .spec { border-bottom: 1px solid var(--line); }
+  .spec summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; cursor: pointer; font-weight: 500; }
+  .spec summary::-webkit-details-marker { display: none; }
+  .spec summary i { position: relative; width: 14px; height: 14px; flex: none; }
+  .spec summary i::before, .spec summary i::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: var(--charcoal); transition: transform .3s var(--ease); }
+  .spec summary i::after { transform: rotate(90deg); }
+  .spec[open] summary i::after { transform: rotate(0); }
+  .spec .incl { border: 0; padding: 0 0 16px; }
+
+  .panel { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: clamp(28px, 4vw, 48px); display: grid; gap: 24px; align-content: start; }
+  .kicker { font-size: .875rem; color: var(--text-2); margin-bottom: -16px; }
+  .price { font-size: 1rem; color: var(--text-2); margin-top: -8px; }
+  .swatches { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .swatches legend { padding: 0; margin-bottom: 14px; font-size: .9375rem; }
+  .sw-row { display: flex; gap: 12px; }
+  .sw { position: relative; cursor: pointer; }
+  .sw input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .sw .dot { display: block; width: 52px; height: 52px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 0 0 4px var(--pure-white), 0 0 0 5px var(--line); transition: box-shadow .3s var(--ease); }
+  .sw input:checked + .dot { box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 0 0 4px var(--pure-white), 0 0 0 6px var(--charcoal); }
+  .sw input:focus-visible + .dot { outline: 3px solid var(--charcoal); outline-offset: 8px; }
+  .note { font-size: .875rem; color: var(--text-2); }
+  .incl { list-style: none; margin: 0; padding: 20px 0; border-block: 1px solid var(--line); display: grid; gap: 10px; }
+  .incl li { display: flex; gap: 12px; align-items: center; font-size: .9375rem; }
+  .incl li::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3 3 7-7' fill='none' stroke='%23242522' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; flex: none; }
+  .milestone { display: grid; gap: 10px; }
+  .m-top { display: flex; justify-content: space-between; font-size: .875rem; color: var(--text-2); }
+  .m-bar { height: 8px; border-radius: 8px; background: var(--mist); overflow: hidden; }
+  .m-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sage-deep), var(--charcoal)); }
+  .buy { display: grid; gap: 10px; }
+  .buy .btn { width: 100%; }
+  .gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .gal { margin: 0; background: radial-gradient(circle at 50% 55%, #fff, #E9E9E5 85%); border-radius: var(--radius-l); overflow: hidden; display: grid; }
+  .gal :global(.device) { width: 112%; max-width: none; margin-left: -6%; }
+  .gal figcaption { padding: 0 24px 22px; font-size: .9375rem; color: var(--text-2); }
+
+
+  .as-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; border-top: 1px solid var(--line-strong); padding-top: 40px; }
+  .as-grid > div { display: grid; gap: 8px; }
+
+  @media (max-width: 960px) {
+    .product { grid-template-columns: 1fr; }
+    .stage { min-height: 440px; }
+    .gal-grid, .as-grid { grid-template-columns: 1fr; }
+    .stage-spin { position: relative; top: 0; }
+  }
+  @media (max-width: 620px) {
+    .stage { min-height: 0; aspect-ratio: 4 / 3.2; border-radius: var(--radius-l); }
+    .stage-item { width: 104%; }
+    .panel { border-radius: var(--radius-l); padding: 24px 20px; gap: 20px; }
+    .head { margin-bottom: 28px; }
+    .stage-spin { aspect-ratio: auto; padding: 8px 4px 18px; }
+    .hl { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-product]');
+  if (root) {
+    const name = root.querySelector('[data-variant-name]');
+    const note = root.querySelector('[data-variant-note]');
+    const first = root.querySelector<HTMLInputElement>('input[name="variant"]:checked');
+    root.querySelectorAll<HTMLInputElement>('[data-variant-input]').forEach((h) => (h.value = first?.value || ''));
+    root.querySelectorAll<HTMLInputElement>('input[name="variant"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        root.querySelectorAll<HTMLElement>('[data-stage]').forEach((s) => {
+          const on = s.dataset.stage === input.value;
+          s.classList.toggle('active', on);
+          if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+        });
+        document.dispatchEvent(new CustomEvent('zeano:variant', { detail: input.value }));
+        if (name) name.textContent = input.dataset.name || '';
+        if (note) note.textContent = input.dataset.note || '';
+        root.querySelectorAll<HTMLInputElement>('[data-variant-input]').forEach((h) => (h.value = input.value));
+      });
+    });
+  }
+</script>

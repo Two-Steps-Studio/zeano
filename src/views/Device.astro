@@ -1,0 +1,316 @@
+---
+import Base from '../layouts/Base.astro';
+import Device from '../components/Device.astro';
+import Newsletter from '../components/Newsletter.astro';
+import ScreenSwitcher from '../components/ScreenSwitcher.astro';
+import Spin360 from '../components/Spin360.astro';
+import ShareButton from '../components/ShareButton.astro';
+import { langFromUrl, path } from '../i18n';
+import { siteUrl, owner, variants } from '../data/site';
+
+const lang = langFromUrl(Astro.url);
+// Specs reflect the current prototype (LUMI v3). Final specs to be confirmed.
+const T = {
+  pl: {
+    title: 'ZEANO Pocket',
+    desc: 'ZEANO Pocket: czytelny ekran, duże przyciski i pokrętło głośności. Rozmowy z bliskimi, przypomnienia, wiadomości od rodziny, radio i pogoda.',
+    h1: 'ZEANO Pocket.', h1Soft: 'Mały ekran, duża różnica.',
+    lead: 'ZEANO Pocket to kompaktowe urządzenie, które sprawia, że kontakt z najważniejszymi osobami jest tak prosty, jak naciśnięcie przycisku.',
+    cta: 'Dołącz do listy', cta2: 'Zobacz warianty',
+    heroAlt: 'ZEANO Pocket w kolorze Kreda, widok z ukosa',
+    anH: ['Każdy element', 'ma jedno zadanie.'],
+    anAlt: 'ZEANO Pocket z przodu: ekran, przyciski boczne, dolny rząd przycisków i pokrętło',
+    anatomy: [
+      ['Czytelny ekran', 'Duże litery, wysoki kontrast i pełne słowa zamiast ikon. Widać tylko to, co ważne teraz.'],
+      ['Przyciski boczne', 'Zawsze to samo: góra, OK, dół. Nie trzeba się uczyć nowych gestów.'],
+      ['Dom, Muzyka, Dzwoń', 'Zielony dzwoni i odbiera. Dom wraca i rozłącza. Muzyka włącza radio.'],
+      ['Pokrętło', 'Głośność pod palcem - bez szukania w ustawieniach.'],
+    ],
+    ssH: ['Jeden ekran.', 'Wszystko pod ręką.'], ssP: 'Wybierz funkcję i zobacz, jak wygląda na ZEANO Pocket. To prawdziwe ekrany z oprogramowania urządzenia.',
+    cmpH: ['Dlaczego nie', 'zwykły smartfon?'], cmpP: 'Smartfon potrafi wszystko - i właśnie dlatego bywa trudny. ZEANO Pocket robi mniej, ale to, co najważniejsze, jest zawsze na wierzchu.',
+    cmpCols: ['Sytuacja', 'ZEANO Pocket', 'Typowy smartfon'],
+    cmp: [
+      ['Zadzwonić do córki', 'Zielony przycisk, wybór z listy, zielony jeszcze raz', 'Odblokuj, znajdź aplikację, wyszukaj kontakt, dotknij słuchawki'],
+      ['Odebrać połączenie', 'Zielony przycisk - zawsze ten sam, wyczuwalny pod palcem', 'Przesunięcie na ekranie, który właśnie się zablokował'],
+      ['Przeczytać, co na ekranie', 'Kilka dużych kafelków i pełne słowa', 'Dziesiątki ikon, małe litery, powiadomienia'],
+      ['Ustawić kontakty i przypomnienia', 'Rodzina robi to na odległość w aplikacji', 'Trzeba to zrobić na miejscu, na tym telefonie'],
+      ['Przypadkowo coś zmienić', 'Nie ma menu, które łatwo rozregulować', 'Łatwo wejść w ustawienia lub kupić coś niechcący'],
+      ['Reklamy i rozpraszacze', 'Brak', 'Aplikacje, reklamy, ciągłe powiadomienia'],
+    ],
+    cmpNote: 'ZEANO Pocket nie zastępuje smartfona tym, którzy chcą z niego korzystać. Jest dla tych, którym wystarczy rozmowa, przypomnienie i spokój.',
+    spinH: ['Z każdej strony.', 'Obróć i obejrzyj.'], spinP: 'Gniazda USB-C z lewej, pokrętło głośności z prawej, głośnik z tyłu. Przeciągnij urządzenie albo wybierz ujęcie.',
+    moH: 'Na co dzień.',
+    moments: [
+      ['08:30', 'Poranna rozmowa', 'Jedno naciśnięcie i słychać głos córki. Bez szukania telefonu i okularów.'],
+      ['13:00', 'Przypomnienie', '„Weź leki na ciśnienie.” Jedno naciśnięcie: Zrobione. Rodzina widzi to w aplikacji.'],
+      ['19:30', 'Radio wieczorem', 'Ulubiona stacja albo piosenki od wnuczki - przycisk Muzyka i pokrętło głośności.'],
+    ],
+    spH: 'Pracujemy nad szczegółami.',
+    spP: 'Dzielimy się tym, co już wiemy. Pełne dane techniczne opublikujemy, gdy projekt zostanie zamknięty - osoby z listy oczekujących poznają je jako pierwsze.',
+    proto: 'Działa w prototypie', wip: 'W pracy',
+    specs: [
+      ['Rozmowy', 'Karta SIM, kontakty ze zdjęciami', 1],
+      ['Ekran', '2,8″, 320 × 240, tryb wysokiego kontrastu', 1],
+      ['Sterowanie', '6 przycisków + pokrętło głośności', 1],
+      ['Łączność', 'Sieć komórkowa i Wi-Fi', 1],
+      ['Zasilanie', 'Akumulator, ładowanie przez USB-C', 1],
+      ['Wymiary', 'Prototyp 126 × 79 × 39 mm, docelowo smuklej', 0],
+      ['Aplikacja', 'Dla rodziny: telefon i przeglądarka', 1],
+    ],
+  },
+  en: {
+    title: 'ZEANO Pocket',
+    desc: 'ZEANO Pocket: a clear screen, large buttons and a volume dial. Calls with loved ones, reminders, messages from family, radio and weather.',
+    h1: 'ZEANO Pocket.', h1Soft: 'A small screen, a big difference.',
+    lead: 'ZEANO Pocket is a compact device that makes staying in touch with the people who matter as simple as pressing a button.',
+    cta: 'Join the waitlist', cta2: 'See the finishes',
+    heroAlt: 'ZEANO Pocket in Chalk, angled view',
+    anH: ['Every element', 'has one job.'],
+    anAlt: 'ZEANO Pocket from the front: screen, side buttons, bottom row of buttons and the dial',
+    anatomy: [
+      ['A clear screen', 'Large letters, high contrast and full words instead of icons. Only what matters right now.'],
+      ['Side buttons', 'Always the same: up, OK, down. No new gestures to learn.'],
+      ['Home, Music, Call', 'Green calls and answers. Home goes back and hangs up. Music turns on the radio.'],
+      ['The dial', 'Volume at your fingertip - no digging through settings.'],
+    ],
+    ssH: ['One screen.', 'Everything at hand.'], ssP: 'Pick a function and see how it looks on ZEANO Pocket. These are real screens from the device software.',
+    cmpH: ['Why not', 'a regular smartphone?'], cmpP: 'A smartphone can do everything - and that is exactly why it can be hard. ZEANO Pocket does less, but what matters most is always on top.',
+    cmpCols: ['Situation', 'ZEANO Pocket', 'Typical smartphone'],
+    cmp: [
+      ['Calling your daughter', 'Green button, pick from the list, green again', 'Unlock, find the app, search the contact, tap the receiver'],
+      ['Answering a call', 'The green button - always the same, easy to feel', 'A swipe on a screen that has just locked itself'],
+      ['Reading the screen', 'A few large tiles and full words', 'Dozens of icons, small letters, notifications'],
+      ['Setting up contacts and reminders', 'Family does it from a distance in the app', 'It has to be done in person, on that phone'],
+      ['Changing something by accident', 'There is no menu to mess up', 'Easy to open settings or buy something by mistake'],
+      ['Ads and distractions', 'None', 'Apps, ads, constant notifications'],
+    ],
+    cmpNote: 'ZEANO Pocket does not replace a smartphone for people who want one. It is for those who need a call, a reminder and peace of mind.',
+    spinH: ['From every side.', 'Turn it around.'], spinP: 'USB-C ports on the left, the volume dial on the right, the speaker at the back. Drag the device or pick a view.',
+    moH: 'Every day.',
+    moments: [
+      ['08:30', 'Morning call', 'One press and you hear your daughter’s voice. No looking for a phone or glasses.'],
+      ['13:00', 'A reminder', '“Take your blood-pressure pills.” One press: Done. The family sees it in the app.'],
+      ['19:30', 'Evening radio', 'A favourite station or songs from a granddaughter - the Music button and the volume dial.'],
+    ],
+    spH: 'We are working on the details.',
+    spP: 'We share what we already know. Full technical data will be published once the design is final - people on the waitlist will see it first.',
+    proto: 'Works in the prototype', wip: 'In progress',
+    specs: [
+      ['Calls', 'SIM card, contacts with photos', 1],
+      ['Screen', '2.8″, 320 × 240, high-contrast mode', 1],
+      ['Controls', '6 buttons + volume dial', 1],
+      ['Connectivity', 'Mobile network and Wi-Fi', 1],
+      ['Power', 'Rechargeable battery, USB-C charging', 1],
+      ['Size', 'Prototype 126 × 79 × 39 mm, final version slimmer', 0],
+      ['App', 'For family: phone and browser', 1],
+    ],
+  },
+}[lang];
+
+const productLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'ZEANO Pocket',
+  brand: { '@type': 'Brand', name: 'ZEANO' },
+  manufacturer: { '@type': 'Organization', name: owner.name },
+  description: T.desc,
+  image: [`${siteUrl}/renders/kreda-hero.webp`, `${siteUrl}/renders/grafit-hero.webp`, `${siteUrl}/renders/szalwia-hero.webp`],
+  color: variants.map((v) => v.name[lang]).join(', '),
+  url: new URL(path('device', lang), siteUrl).href,
+};
+---
+<Base title={T.title} description={T.desc} type="product" image="/og/zeano-og-pocket.png" jsonLd={productLd} stickyCta>
+  <section class="dev-hero">
+    <div class="wrap grid">
+      <div class="copy">
+        <h1 class="h-xl">{T.h1}<br /><span class="soft">{T.h1Soft}</span></h1>
+        <p class="lead">{T.lead}</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href={`${path('home', lang)}#zapisz`}>{T.cta} <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href={path('shop', lang)}>{T.cta2}</a>
+        </div>
+        <ShareButton class="hero-share" />
+      </div>
+      <div class="visual">
+        <div class="plinth" aria-hidden="true"></div>
+        <div class="dev"><Device view="hero" eager label={T.heroAlt} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section anatomy" aria-labelledby="an-title">
+    <div class="wrap">
+      <div class="an-head">
+        <h2 id="an-title" class="h-l reveal" style="--d:.08s">{T.anH[0]}<br />{T.anH[1]}</h2>
+      </div>
+      <div class="an-grid">
+        <ol class="an-list an-left">
+          {T.anatomy.slice(0, 2).map(([a, b], i) => (
+            <li class="reveal"><span class="num">0{i + 1}</span><h3 class="h-s">{a}</h3><p class="muted">{b}</p></li>
+          ))}
+        </ol>
+        <div class="an-device reveal">
+          <Device view="front" label={T.anAlt} />
+          <span class="pin p1" aria-hidden="true">01</span>
+          <span class="pin p2" aria-hidden="true">02</span>
+          <span class="pin p3" aria-hidden="true">03</span>
+          <span class="pin p4" aria-hidden="true">04</span>
+        </div>
+        <ol class="an-list an-right" start="3">
+          {T.anatomy.slice(2).map(([a, b], i) => (
+            <li class="reveal"><span class="num">0{i + 3}</span><h3 class="h-s">{a}</h3><p class="muted">{b}</p></li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section screens" aria-labelledby="ss-title">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 id="ss-title" class="h-l reveal">{T.ssH[0]}<br /><span class="soft">{T.ssH[1]}</span></h2>
+        <p class="lead reveal" style="--d:.08s">{T.ssP}</p>
+      </div>
+      <div class="reveal" style="--d:.12s"><ScreenSwitcher /></div>
+    </div>
+  </section>
+
+  <section class="section-tight compare" aria-labelledby="cmp-title">
+    <div class="wrap">
+      <div class="sec-intro">
+        <h2 id="cmp-title" class="h-l reveal">{T.cmpH[0]}<br /><span class="soft">{T.cmpH[1]}</span></h2>
+        <p class="lead reveal" style="--d:.08s">{T.cmpP}</p>
+      </div>
+      <div class="cmp reveal" style="--d:.12s" role="table" aria-labelledby="cmp-title">
+        <div class="cmp-row cmp-head" role="row">
+          {T.cmpCols.map((c) => <span role="columnheader">{c}</span>)}
+        </div>
+        {T.cmp.map(([sit, z, p]) => (
+          <div class="cmp-row" role="row">
+            <span role="rowheader" class="cmp-sit">{sit}</span>
+            <span role="cell" class="cmp-z" data-col={T.cmpCols[1]}>{z}</span>
+            <span role="cell" class="cmp-p" data-col={T.cmpCols[2]}>{p}</span>
+          </div>
+        ))}
+      </div>
+      <p class="cmp-note reveal">{T.cmpNote}</p>
+    </div>
+  </section>
+
+  <section class="section-tight spin-sec" aria-labelledby="spin-title">
+    <div class="wrap spin-grid">
+      <div class="sec-intro">
+        <h2 id="spin-title" class="h-l reveal">{T.spinH[0]}<br /><span class="soft">{T.spinH[1]}</span></h2>
+        <p class="lead reveal" style="--d:.08s">{T.spinP}</p>
+      </div>
+      <div class="spin-stage reveal" style="--d:.12s"><Spin360 variant="grafit" /></div>
+    </div>
+  </section>
+
+  <section class="section-tight moments" aria-labelledby="mo-title">
+    <div class="wrap">
+      <h2 id="mo-title" class="h-l reveal">{T.moH}</h2>
+      <div class="mo-grid rail">
+        {T.moments.map(([time, h, p], i) => (
+          <article class="mo reveal" style={`--d:${i * 0.08}s`}><span class="time">{time}</span><h3 class="h-s">{h}</h3><p class="muted">{p}</p></article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section specs" aria-labelledby="sp-title">
+    <div class="wrap sp-grid">
+      <div class="sp-head">
+        <h2 id="sp-title" class="h-m reveal" style="--d:.08s">{T.spH}</h2>
+        <p class="muted reveal" style="--d:.16s">{T.spP}</p>
+      </div>
+      <dl class="sp-table reveal">
+        {T.specs.map(([k, v, ok]) => (
+          <div class="row">
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+            <dd class="state">{ok ? T.proto : T.wip}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <Newsletter id="nl-device" />
+</Base>
+
+<style>
+  .dev-hero { padding-top: clamp(120px, 14vw, 180px); padding-bottom: clamp(40px, 6vw, 80px); overflow: hidden; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .copy { display: grid; gap: 24px; justify-items: start; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .visual { position: relative; display: grid; place-items: center; min-height: 560px; }
+  .plinth { position: absolute; bottom: 4%; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fff, var(--sage) 70%); }
+  .dev { position: relative; width: min(118%, 680px); animation: devIn 1.4s var(--ease) both .2s; }
+  @keyframes devIn { from { opacity: 0; transform: translateY(40px) rotate(-6deg); } }
+
+  .an-head { display: grid; gap: 20px; text-align: center; justify-items: center; margin-bottom: clamp(48px, 6vw, 80px); }
+  .an-grid { display: grid; grid-template-columns: 1fr minmax(380px, 1.6fr) 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
+  .an-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 56px; }
+  .an-list li { display: grid; gap: 10px; }
+  .an-left { text-align: right; justify-items: end; }
+  .an-left li { justify-items: end; }
+  .an-device { position: relative; }
+  .an-device :global(.device) { width: 125%; max-width: none; margin-left: -12.5%; }
+  .pin { position: absolute; translate: -50% -50%; width: 34px; height: 34px; border-radius: 50%; background: var(--charcoal); color: var(--soft-white); display: grid; place-items: center; font-size: .75rem; font-weight: 600; box-shadow: 0 0 0 6px rgba(247,247,244,.8); }
+  .p1 { left: 37%; top: 40%; } .p2 { left: 80%; top: 30%; } .p3 { left: 68.5%; top: 73%; } .p4 { left: 96%; top: 51%; }
+
+  .sec-intro { display: grid; gap: 18px; max-width: 640px; margin-bottom: clamp(32px, 4vw, 56px); }
+  .spin-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
+  .spin-grid .sec-intro { margin-bottom: 0; }
+  .spin-stage { border-radius: var(--radius-xl); background: radial-gradient(circle at 50% 55%, #fff, #E9E9E5 80%); padding: 16px 12px 22px; }
+  .cmp { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
+  .cmp-row { display: grid; grid-template-columns: 1fr 1.25fr 1.25fr; border-bottom: 1px solid var(--line); }
+  .cmp-row:last-child { border-bottom: 0; }
+  .cmp-row > span { padding: 20px 24px; line-height: 1.5; }
+  .cmp-head > span { font-size: .875rem; font-weight: 600; color: var(--text-2); padding-block: 16px; background: var(--soft-white); }
+  .cmp-head > span:nth-child(2) { color: var(--charcoal); background: var(--sage); }
+  .cmp-sit { font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em; }
+  .cmp-z { background: rgba(216, 222, 211, .35); color: var(--charcoal); }
+  .cmp-p { color: var(--text-2); }
+  .cmp-note { margin-top: 20px; max-width: 720px; color: var(--text-2); font-size: .9375rem; }
+  .mo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .mo { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 32px; display: grid; gap: 12px; min-height: 280px; align-content: end; }
+  .time { font-family: var(--font-display); font-size: 3rem; font-weight: 500; letter-spacing: -.04em; margin-bottom: auto; color: var(--text-3); }
+
+  .sp-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .sp-head { display: grid; gap: 20px; position: sticky; top: 120px; }
+  .sp-table { margin: 0; border-top: 1px solid var(--line-strong); }
+  .row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: center; }
+  dt { font-weight: 500; }
+  dd { margin: 0; color: var(--text-2); }
+  .state { font-size: .875rem; color: var(--text-2); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .grid, .sp-grid, .spin-grid { grid-template-columns: 1fr; }
+    .cmp-head { display: none; }
+    .cmp-row { grid-template-columns: 1fr; padding: 18px 20px; gap: 10px; }
+    .cmp-row > span { padding: 0; }
+    .cmp-z, .cmp-p { display: grid; gap: 2px; background: none; }
+    .cmp-z::before, .cmp-p::before { content: attr(data-col); font-size: .75rem; font-weight: 600; color: var(--text-3); }
+    .cmp-z { padding: 10px 12px !important; border-radius: var(--radius-s); background: rgba(216, 222, 211, .45); }
+    .visual { min-height: 440px; }
+    .an-grid { grid-template-columns: 1fr; }
+    .an-left, .an-left li { text-align: left; justify-items: start; }
+    .an-device { max-width: 560px; width: 100%; margin-inline: auto; order: -1; }
+    .an-list { gap: 32px; }
+    .mo-grid { grid-template-columns: 1fr; }
+    .mo { min-height: 0; }
+    .sp-head { position: static; }
+    .row { grid-template-columns: 1fr; gap: 4px; }
+    .state { justify-self: start; }
+  }
+  @media (max-width: 620px) {
+    .dev-hero { padding-top: 104px; }
+    .grid { gap: 8px; }
+    .visual { min-height: 0; order: -1; margin-inline: calc(var(--gutter) * -1); }
+    .plinth { width: 70%; bottom: 0; }
+    .dev { width: 108%; }
+    .an-list { gap: 24px; }
+  }
+</style>

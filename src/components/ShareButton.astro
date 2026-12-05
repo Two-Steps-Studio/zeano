@@ -1,0 +1,46 @@
+---
+// "Send to family": native share sheet on phones, copy link elsewhere.
+// Most people discover ZEANO for someone else - this makes passing it on one tap.
+import { langFromUrl } from '../i18n';
+
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const T = {
+  pl: { label: 'Wyślij bliskim', copied: 'Link skopiowany - wklej go w wiadomości.', text: 'Zobacz ZEANO Pocket - proste urządzenie do kontaktu z bliskimi.' },
+  en: { label: 'Send to family', copied: 'Link copied - paste it into a message.', text: 'Have a look at ZEANO Pocket - a simple device for staying in touch with loved ones.' },
+}[lang];
+---
+<div class:list={['share', cls]}>
+  <button type="button" class="btn btn-ghost share-btn" data-share data-text={T.text} data-copied={T.copied}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" /></svg>
+    {T.label}
+  </button>
+  <span class="share-status" role="status" aria-live="polite" data-share-status></span>
+</div>
+
+<style>
+  .share { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .share-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .share-status { font-size: .875rem; color: var(--text-2); }
+  .share-status:empty { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((btn) => {
+    const status = btn.parentElement?.querySelector<HTMLElement>('[data-share-status]');
+    btn.addEventListener('click', async () => {
+      const data = { title: document.title, text: btn.dataset.text || '', url: location.href.split('#')[0] };
+      if (navigator.share) {
+        try { await navigator.share(data); } catch (e) { /* closed by the user */ }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(data.url);
+        if (status) status.textContent = btn.dataset.copied || '';
+      } catch (e) {
+        prompt('', data.url);
+      }
+    });
+  });
+</script>

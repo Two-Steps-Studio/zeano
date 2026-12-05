@@ -1,0 +1,23 @@
+---
+// ZEANO logo - traced to SVG from brand/logo-source.webp (see brand/trace-logo.mjs).
+// Inherits colour from `color`; size it via `height` or CSS width.
+import { logoViewBox, logoPaths } from '../data/logo-path';
+
+interface Props { class?: string; height?: string; title?: string; decorative?: boolean }
+const { class: cls = '', height, title = 'ZEANO', decorative = false } = Astro.props;
+---
+<svg
+  class:list={['logo', cls]}
+  viewBox={logoViewBox}
+  style={height ? `height:${height}` : undefined}
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : title}
+  aria-hidden={decorative ? 'true' : undefined}
+  focusable="false"
+>
+  {logoPaths.map((d) => <path d={d} fill="currentColor" fill-rule="evenodd" />)}
+</svg>
+
+<style>
+  .logo { display: block; height: 22px; width: auto; color: var(--charcoal); overflow: visible; }
+</style>

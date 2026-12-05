@@ -1,0 +1,63 @@
+---
+import Logo from './Logo.astro';
+import { footerNav, contact, owner } from '../data/site';
+import { langFromUrl, t } from '../i18n';
+const lang = langFromUrl(Astro.url);
+const F = t(lang).footer;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="intro">
+        <Logo />
+        <p class="muted">{F.tagline}</p>
+        <a class="mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+      </div>
+      {footerNav(lang).map((col) => (
+        <nav aria-label={col.title}>
+          <h2 class="col-title">{col.title}</h2>
+          <ul>
+            {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
+    </div>
+  </div>
+
+  <div class="wrap"><div class="giant" aria-hidden="true"><Logo decorative /></div></div>
+
+  <div class="wrap">
+    <div class="bottom">
+      <p>© {year} {owner.name}. {F.rights}</p>
+      <p class="social">{F.socialSoon}</p>
+      <a href="#top" class="to-top">{F.top} <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-top: clamp(72px, 9vw, 120px); background: var(--pure-white); border-top: 1px solid var(--line); overflow: hidden; }
+  .top { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; }
+  .intro { display: grid; gap: 18px; align-content: start; max-width: 34ch; }
+  .mail { font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; text-decoration: none; letter-spacing: -.01em; }
+  .mail:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .col-title { font-family: var(--font-body); font-size: .8125rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin-bottom: 16px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ul a { text-decoration: none; color: var(--charcoal); font-size: .9375rem; }
+  ul a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .giant { margin: clamp(56px, 8vw, 120px) 0 clamp(28px, 4vw, 48px); user-select: none; }
+  .giant :global(.logo) { width: 100%; height: auto; }
+  .intro :global(.logo) { height: 26px; }
+
+  .bottom { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px 0 32px; font-size: .875rem; color: var(--text-2); flex-wrap: wrap; border-top: 1px solid var(--line); position: relative; background: var(--pure-white); }
+  .social { display: flex; gap: 20px; }
+  .social a, .to-top { color: var(--text-2); text-decoration: none; }
+  .social a:hover, .to-top:hover { color: var(--charcoal); }
+
+  @media (max-width: 900px) {
+    .top { grid-template-columns: 1fr 1fr; }
+    .intro { grid-column: 1 / -1; }
+  }
+</style>

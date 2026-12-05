@@ -1,0 +1,108 @@
+---
+// Interactive tour of the device screens: pick a function, the render swaps its screen.
+// Renders: public/renders/screen-<id>.webp (brand/render/screens.sh).
+import Device from './Device.astro';
+import { langFromUrl } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const S = {
+  pl: [
+    ['home', 'Zegar', 'Godzina, data, bateria i pogoda. Ekran, który widać przez większość dnia.'],
+    ['contacts', 'Kontakty', 'Bliscy ze zdjęciami, ułożeni przez rodzinę. Góra i dół wybierają, zielony dzwoni.'],
+    ['call', 'Rozmowa', 'Wiadomo, kto dzwoni. Zielony odbiera, Dom odrzuca, środkowy wycisza.'],
+    ['reminder', 'Przypomnienie', 'Leki, posiłki, wizyty. Jedno naciśnięcie: Zrobione albo Później.'],
+    ['message', 'Wiadomość', 'Krótka wiadomość od rodziny i oddzwonienie jednym przyciskiem.'],
+    ['radio', 'Radio', 'Ulubione stacje i piosenki od bliskich. Głośność ustawia pokrętło.'],
+    ['weather', 'Pogoda', 'Dziś i jutro, z jedną radą: „Weź parasol”.'],
+    ['contrast', 'Wysoki kontrast', 'Biel na czerni i grube obramowania dla słabszego wzroku.'],
+  ],
+  en: [
+    ['home', 'Clock', 'Time, date, battery and weather. The screen you see most of the day.'],
+    ['contacts', 'Contacts', 'Loved ones with photos, arranged by family. Up and down choose, green calls.'],
+    ['call', 'Call', 'You can see who is calling. Green answers, Home declines, the middle button silences.'],
+    ['reminder', 'Reminder', 'Medication, meals, appointments. One press: Done or Later.'],
+    ['message', 'Message', 'A short message from family and a call back with one button.'],
+    ['radio', 'Radio', 'Favourite stations and songs from loved ones. The dial sets the volume.'],
+    ['weather', 'Weather', 'Today and tomorrow, with one tip: “Take an umbrella”.'],
+    ['contrast', 'High contrast', 'White on black with thick outlines for weaker eyesight.'],
+  ],
+}[lang];
+const label = { pl: 'Ekrany ZEANO Pocket', en: 'ZEANO Pocket screens' }[lang];
+const alt = (name: string) => (lang === 'pl' ? `ZEANO Pocket, ekran: ${name}` : `ZEANO Pocket, screen: ${name}`);
+---
+<div class="ss" data-ss>
+  <div class="ss-stage">
+    {S.map(([id, name], i) => (
+      <div class:list={['ss-img', { on: i === 0 }]} id={`ss-panel-${id}`} role="tabpanel" aria-labelledby={`ss-tab-${id}`} hidden={i !== 0}>
+        <Device file={`screen-${id}`} label={alt(name)} sizes="(max-width: 900px) 100vw, 55vw" eager={i === 0} />
+      </div>
+    ))}
+  </div>
+  <div class="ss-side">
+    <div class="ss-tabs" role="tablist" aria-label={label}>
+      {S.map(([id, name], i) => (
+        <button type="button" role="tab" id={`ss-tab-${id}`} aria-controls={`ss-panel-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class:list={['ss-tab', { on: i === 0 }]}>
+          {name}
+        </button>
+      ))}
+    </div>
+    <p class="ss-desc" aria-live="polite" data-ss-desc>{S[0][2]}</p>
+    <script type="application/json" data-ss-text set:html={JSON.stringify(Object.fromEntries(S.map(([id, , d]) => [id, d])))} />
+  </div>
+</div>
+
+<style>
+  .ss { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .ss-stage { display: grid; border-radius: var(--radius-xl); background: radial-gradient(circle at 50% 55%, #fff, #E9E9E5 80%); overflow: hidden; }
+  .ss-img { grid-area: 1 / 1; opacity: 0; transition: opacity .45s var(--ease); }
+  .ss-img[hidden] { display: block !important; visibility: hidden; }
+  .ss-img.on { opacity: 1; visibility: visible; }
+  .ss-img :global(.device) { width: 108%; max-width: none; margin-left: -4%; }
+  .ss-side { display: grid; gap: 22px; }
+  .ss-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ss-tab { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--pure-white); font-size: .9375rem; cursor: pointer; transition: all .25s var(--ease); }
+  .ss-tab:hover { border-color: var(--charcoal); }
+  .ss-tab.on { background: var(--charcoal); color: var(--soft-white); border-color: var(--charcoal); }
+  .ss-desc { font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--text-2); min-height: 3.2em; }
+  @media (max-width: 900px) {
+    .ss { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .ss-tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
+    .ss-tabs::-webkit-scrollbar { display: none; }
+    .ss-tab { flex: none; }
+    .ss-stage { border-radius: var(--radius-l); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ss]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const desc = root.querySelector<HTMLElement>('[data-ss-desc]');
+    const text = JSON.parse(root.querySelector('[data-ss-text]')?.textContent || '{}');
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle('on', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`);
+        if (panel) { panel.hidden = !on; panel.classList.toggle('on', on); }
+      });
+      const id = tab.id.replace('ss-tab-', '');
+      if (desc) desc.textContent = text[id] || '';
+      if (focus) tab.focus();
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); select(tabs[(i + 1) % tabs.length], true); }
+        if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); select(tabs[(i - 1 + tabs.length) % tabs.length], true); }
+        if (k === 'Home') { e.preventDefault(); select(tabs[0], true); }
+        if (k === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
+      });
+    });
+  });
+</script>

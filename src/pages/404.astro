@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Device from '../components/Device.astro';
+---
+<Base title="Nie znaleziono strony · Page not found" noindex>
+  <section class="page-hero nf">
+    <div class="wrap nf-grid">
+      <div class="nf-copy">
+      <h1 class="h-xl">Tej strony<br /><span class="soft">tu nie ma.</span></h1>
+      <p class="lead">Mogła zostać przeniesiona albo adres zawiera literówkę. Spróbuj zacząć od strony głównej.</p>
+      <p class="lead" lang="en">This page doesn’t exist. It may have moved, or the address contains a typo.</p>
+      <div class="ctas">
+        <a href="/" class="btn btn-primary">Strona główna</a>
+        <a href="/en/" class="btn btn-ghost" lang="en">English home page</a>
+        <a href="/pomoc" class="btn btn-ghost">Centrum pomocy</a>
+      </div>
+      </div>
+      <div class="nf-vis"><Device file="kreda-hero" label="" sizes="(max-width: 900px) 100vw, 45vw" /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; min-height: 50vh; }
+  .nf-copy { display: grid; gap: 24px; justify-items: start; }
+  .nf-vis :global(.device) { width: 112%; max-width: none; margin-left: -6%; }
+  @media (max-width: 900px) { .nf-grid { grid-template-columns: 1fr; } .nf-vis { order: -1; max-width: 520px; } }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+</style>

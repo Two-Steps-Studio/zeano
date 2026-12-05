@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import { faq as allFaq, contact } from '../data/site';
+import { langFromUrl, path } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const faq = allFaq[lang];
+const cats = [...new Set(faq.map((f) => f.cat))];
+const T = {
+  pl: {
+    title: 'Pomoc', desc: 'Centrum pomocy ZEANO - odpowiedzi na najczęstsze pytania o ZEANO Pocket, listę oczekujących, aplikację i prywatność.',
+    h1: 'W czym możemy', h1Soft: 'pomóc?', search: 'Szukaj w pomocy', searchPh: 'Wpisz pytanie, np. „kiedy sprzedaż”',
+    topicsLabel: 'Tematy',
+    topics: [['Urządzenie', 'Czym jest ZEANO Pocket i dla kogo powstał.', 'Urządzenie'], ['Aplikacja', 'Konfiguracja, kontakty i ustawienia na odległość.', 'Aplikacja'], ['Zakup i lista', 'Rezerwacje i start sprzedaży.', 'Zakup'], ['Prywatność i dostępność', 'Twoje dane i dopasowanie do potrzeb.', 'Prywatność']],
+    faqH: 'Najczęstsze pytania', filterLabel: 'Filtruj według kategorii', all: 'Wszystkie',
+    empty: 'Nie znaleźliśmy odpowiedzi.', emptyLink: 'Napisz do nas', emptyEnd: '- odpowiemy.',
+    stillH: 'Nadal masz pytanie?', stillP: 'Odpowiadamy prostym językiem, zwykle w ciągu jednego dnia roboczego.', write: 'Napisz do nas',
+  },
+  en: {
+    title: 'Help', desc: 'ZEANO help centre - answers to the most common questions about ZEANO Pocket, the waitlist, the app and privacy.',
+    h1: 'How can we', h1Soft: 'help?', search: 'Search help', searchPh: 'Type a question, e.g. “when do sales open”',
+    topicsLabel: 'Topics',
+    topics: [['Device', 'What ZEANO Pocket is and who it is for.', 'Device'], ['App', 'Set-up, contacts and settings from a distance.', 'App'], ['Buying and waitlist', 'Reservations and the start of sales.', 'Buying'], ['Privacy and accessibility', 'Your data and adapting to your needs.', 'Privacy']],
+    faqH: 'Frequently asked questions', filterLabel: 'Filter by category', all: 'All',
+    empty: 'We couldn’t find an answer.', emptyLink: 'Write to us', emptyEnd: '- we will reply.',
+    stillH: 'Still have a question?', stillP: 'We reply in plain language, usually within one working day.', write: 'Write to us',
+  },
+}[lang];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: lang,
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base title={T.title} description={T.desc} jsonLd={faqLd}>
+  <section class="page-hero help-hero">
+    <div class="wrap">
+      <h1 class="h-xl">{T.h1}<br /><span class="soft">{T.h1Soft}</span></h1>
+      <div class="search">
+        <label for="help-q" class="sr-only">{T.search}</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="help-q" type="search" class="input" placeholder={T.searchPh} data-help-search autocomplete="off" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight topics" aria-label={T.topicsLabel}>
+    <div class="wrap t-grid rail">
+      {T.topics.map(([h, p, cat], i) => (
+        <a href="#faq" class="topic reveal" data-topic={cat} style={`--d:${i * .06}s`}>
+          <h2 class="h-s">{h}</h2>
+          <p class="muted">{p}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section-tight faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap f-grid">
+      <div class="f-side">
+        <h2 id="faq-title" class="h-m">{T.faqH}</h2>
+        <div class="filters" role="group" aria-label={T.filterLabel}>
+          <button type="button" class="filter is-on" data-filter="all" aria-pressed="true">{T.all}</button>
+          {cats.map((c) => <button type="button" class="filter" data-filter={c} aria-pressed="false">{c}</button>)}
+        </div>
+      </div>
+      <div>
+        <div class="list" data-faq>
+          {faq.map((f) => (
+            <details class="qa" data-cat={f.cat}>
+              <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <p class="empty" data-empty hidden>{T.empty} <a href={path('contact', lang)}>{T.emptyLink}</a> {T.emptyEnd}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight still" aria-labelledby="still-title">
+    <div class="wrap">
+      <div class="still-box reveal">
+        <div>
+          <h2 id="still-title" class="h-m">{T.stillH}</h2>
+          <p class="muted">{T.stillP}</p>
+        </div>
+        <div class="still-actions">
+          <a href={path('contact', lang)} class="btn btn-primary">{T.write} <span class="arrow" aria-hidden="true">→</span></a>
+          <a href={`mailto:${contact.support}`} class="btn btn-ghost">{contact.support}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .help-hero { display: grid; }
+  .help-hero .wrap { display: grid; gap: 24px; }
+  .search { position: relative; max-width: 640px; margin-top: 16px; }
+  .search svg { position: absolute; left: 22px; top: 50%; translate: 0 -50%; width: 22px; height: 22px; fill: none; stroke: var(--text-2); stroke-width: 1.8; stroke-linecap: round; }
+  .search .input { min-height: 64px; padding-left: 58px; border-radius: 999px; font-size: 1.0625rem; }
+
+  .t-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .topic { display: grid; gap: 10px; align-content: start; padding: 28px; min-height: 200px; text-decoration: none; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); transition: border-color .3s, transform .4s var(--ease); }
+  .topic:hover { border-color: var(--charcoal); transform: translateY(-3px); }
+
+  .f-grid { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .f-side { display: grid; gap: 24px; position: sticky; top: 120px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--pure-white); cursor: pointer; font-size: .9375rem; transition: all .25s; }
+  .filter:hover { border-color: var(--charcoal); }
+  .filter.is-on { background: var(--charcoal); color: var(--soft-white); border-color: var(--charcoal); }
+  .list { border-top: 1px solid var(--line-strong); }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 26px 0; cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 1.1875rem; letter-spacing: -.015em; border-radius: 4px; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary i { flex: none; position: relative; width: 36px; height: 36px; border-radius: 50%; background: var(--pure-white); border: 1px solid var(--line); transition: background .3s, transform .4s var(--ease); }
+  .qa summary i::before, .qa summary i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: var(--charcoal); translate: -50% -50%; transition: transform .4s var(--ease); }
+  .qa summary i::after { transform: rotate(90deg); }
+  .qa[open] summary i { background: var(--charcoal); }
+  .qa[open] summary i::before, .qa[open] summary i::after { background: var(--soft-white); }
+  .qa[open] summary i::after { transform: rotate(0); }
+  .qa p { padding: 0 64px 28px 0; color: var(--text-2); max-width: 64ch; animation: open .5s var(--ease); }
+  @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+  .empty { padding: 32px 0; color: var(--text-2); }
+
+  .still-box { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; padding: clamp(28px, 5vw, 56px); border-radius: var(--radius-xl); background: var(--sage); }
+  .still-box > div:first-child { display: grid; gap: 10px; }
+  .still-box .muted { color: #4D5249; }
+  .still-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .t-grid { grid-template-columns: 1fr 1fr; }
+    .f-grid { grid-template-columns: 1fr; }
+    .f-side { position: static; }
+  }
+  @media (max-width: 560px) {
+    .t-grid { grid-template-columns: 1fr; }
+    .topic { min-height: 0; }
+    .qa p { padding-right: 0; }
+  }
+</style>
+
+<script>
+  const items = [...document.querySelectorAll<HTMLDetailsElement>('[data-faq] .qa')];
+  const search = document.querySelector<HTMLInputElement>('[data-help-search]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  let cat = 'all';
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+  const apply = () => {
+    const q = norm(search?.value.trim() || '');
+    let shown = 0;
+    items.forEach((it) => {
+      const okCat = cat === 'all' || it.dataset.cat === cat;
+      const okQ = !q || norm(it.textContent || '').includes(q);
+      it.hidden = !(okCat && okQ);
+      if (!it.hidden) shown++;
+      if (q && !it.hidden) it.open = true;
+    });
+    if (empty) empty.hidden = shown > 0;
+  };
+  search?.addEventListener('input', () => {
+    if (search.value && cat !== 'all') { cat = 'all'; filters.forEach((f) => { const on = f.dataset.filter === 'all'; f.classList.toggle('is-on', on); f.setAttribute('aria-pressed', String(on)); }); }
+    apply();
+    if (search.value.length > 1) document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.querySelectorAll<HTMLAnchorElement>('[data-topic]').forEach((t) => t.addEventListener('click', () => {
+    filters.find((f) => f.dataset.filter === t.dataset.topic)?.click();
+  }));
+  filters.forEach((b) => b.addEventListener('click', () => {
+    cat = b.dataset.filter || 'all';
+    filters.forEach((f) => { const on = f === b; f.classList.toggle('is-on', on); f.setAttribute('aria-pressed', String(on)); });
+    apply();
+  }));
+</script>

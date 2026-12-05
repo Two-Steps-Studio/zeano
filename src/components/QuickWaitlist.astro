@@ -1,0 +1,43 @@
+---
+// One-step waitlist sign-up (e-mail + consent) - no need to go through the full flow.
+// Stored with the same key as the full flow (PLACEHOLDER until a backend is chosen).
+import { langFromUrl, path, t } from '../i18n';
+interface Props { id?: string; source?: string; showMore?: boolean }
+const { id = 'quick', source = 'szybki', showMore = true } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const Q = t(lang).quick;
+const FM = t(lang).form;
+---
+<form class="qw" data-local-form="waitlist" data-success={Q.success} data-bad-email={FM.badEmail} data-required={FM.required} data-dup={FM.dup} data-error={FM.error} novalidate>
+  <input type="hidden" name="zrodlo" value={source} />
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <input type="hidden" name="jezyk" value={lang} />
+  <input type="hidden" name="wariant" value="" data-variant-input />
+  <div class="row">
+    <label for={`${id}-email`} class="sr-only">{FM.email}</label>
+    <input id={`${id}-email`} name="email" type="email" class="input" placeholder={FM.emailPh} autocomplete="email" required />
+    <button class="btn btn-primary" type="submit">{Q.submit}</button>
+  </div>
+  <label class="check">
+    <input type="checkbox" name="zgoda" required />
+    <span>{Q.consent} <a href={path('privacy', lang)}>{Q.privacy}</a></span>
+  </label>
+  <p class="status" role="status" aria-live="polite" data-status></p>
+  {showMore && <p class="more">{Q.more} <a href={path('ready', lang)}>{Q.moreLink}</a>.</p>}
+</form>
+
+<style>
+  .qw { display: grid; gap: 14px; width: 100%; max-width: 560px; }
+  .row { display: flex; gap: 8px; padding: 6px; background: var(--pure-white); border: 1px solid var(--line); border-radius: 999px; }
+  .row .input { border: 0; min-height: 52px; border-radius: 999px; box-shadow: none; }
+  .row .btn { --h: 52px; }
+  .check { font-size: .875rem; }
+  .status { font-weight: 500; }
+  .status:empty { display: none; }
+  .more { font-size: .875rem; color: var(--text-2); }
+  .more a { color: var(--charcoal); }
+  @media (max-width: 560px) {
+    .row { flex-direction: column; border-radius: 24px; }
+    .row .btn { width: 100%; }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+// Product render of the ZEANO device (Blender, from the LUMI v3 enclosure - see brand/render/).
+// Files live in public/renders/<variant>-<view>.webp; missing combos fall back sensibly.
+import { variants } from '../data/site';
+import { findRender } from '../data/renders';
+import { langFromUrl, t } from '../i18n';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+export type View = string;
+interface Props {
+  variant?: string;
+  view?: View;
+  class?: string;
+  label?: string;
+  eager?: boolean;
+  sizes?: string; // how wide the image is shown, for picking the right file
+  file?: string;  // explicit render name in public/renders (without .webp)
+}
+const { variant = 'kreda', view = 'front', class: cls = '', label, eager = false, sizes = '(max-width: 900px) 100vw, 60vw', file } = Astro.props;
+const v = variants.find((x) => x.id === variant) ?? variants[0];
+const src =
+  (file ? `/renders/${file}.webp` : null) ??
+  findRender(v.id, view) ??
+  findRender(v.id, 'front') ??
+  findRender('kreda', view) ??
+  '/renders/kreda-front.webp';
+const small = src.replace(/\.webp$/, '-800.webp');
+const srcset = existsSync(join(process.cwd(), 'public', small)) ? `${small} 800w, ${src} 1600w` : undefined;
+const lang = langFromUrl(Astro.url);
+const alt = label ?? t(lang).device(v.name[lang]);
+---
+<img
+  class:list={['device', cls]}
+  src={src}
+  srcset={srcset}
+  sizes={srcset ? sizes : undefined}
+  alt={alt}
+  aria-hidden={alt === '' ? 'true' : undefined}
+  width="1600"
+  height="1200"
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  decoding="async"
+  data-variant={v.id}
+/>
+
+<style>
+  .device { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+</style>

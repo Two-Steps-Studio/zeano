@@ -1,0 +1,183 @@
+---
+import Base from '../layouts/Base.astro';
+import Device from '../components/Device.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { langFromUrl } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const T = {
+  pl: {
+    title: 'Aplikacja', desc: 'Aplikacja rodziny ZEANO na telefon i w przeglądarce: kontakty, przypomnienia, wiadomości i ustawienia urządzenia bliskiej osoby - na odległość.',
+    h1: 'Opieka', h1Soft: 'na odległość.',
+    lead: 'Aplikacja dla rodziny i opiekunów. Skonfigurujesz w niej urządzenie bliskiej osoby i zadbasz o nie, nawet gdy jesteście daleko.',
+    soonIn: 'Wkrótce w', avail: 'Aplikacja będzie dostępna razem z premierą urządzenia.',
+    heroAlt: 'ZEANO Pocket z komunikatem od rodziny: Ania dodała kontakt Basia',
+    canH: 'Co zrobisz', canHSoft: 'w aplikacji.',
+    can: [
+      ['Kontakty', 'Dodaj osoby, do których bliski ma dzwonić. Wybierz, kto trafi pod zielony przycisk.'],
+      ['Przypomnienia i wiadomości', 'Leki, wizyty, krótka wiadomość „Przyjadę o 15” - pojawiają się na ekranie od razu.'],
+      ['Spokój', 'Sprawdź, czy urządzenie jest naładowane i w zasięgu. Bez dzwonienia z pytaniem.'],
+      ['Kilka osób, jedna rodzina', 'Zaproś rodzeństwo lub opiekuna, by wspólnie dbać o urządzenie.'],
+    ],
+    stepsH: 'Gotowe', stepsHSoft: 'w trzech krokach.',
+    stepsP: 'Konfigurację robi rodzina, nie osoba, która będzie korzystać z urządzenia. Zajmuje to kilka minut.',
+    steps: [
+      ['szalwia-wifi', 'Połącz z Wi-Fi', 'Włącz ZEANO Pocket i zeskanuj telefonem kod z ekranu. Wybierasz domową sieć - bez wpisywania na urządzeniu.', 'ZEANO Pocket z kodem QR do połączenia z Wi-Fi'],
+      ['grafit-pair', 'Dodaj do aplikacji', 'Zeskanuj drugi kod, a urządzenie pojawi się w aplikacji rodziny. Możesz zaprosić rodzeństwo lub opiekuna.', 'ZEANO Pocket z kodem QR aplikacji rodziny'],
+      ['kreda-sync', 'Ustaw najważniejsze', 'Dodaj kontakty, przypomnienia i ulubione stacje. Urządzenie pokaże krótki komunikat o każdej zmianie.', 'ZEANO Pocket z komunikatem: Ania dodała kontakt Basia'],
+    ],
+    webH: 'Wygodnie', webHSoft: 'na dużym ekranie.',
+    webLead: 'Wszystkie funkcje aplikacji w przeglądarce - na komputerze lub tablecie. Urządzenie łączysz z aplikacją, skanując kod QR z jego ekranu.',
+    webBtn: 'Otwórz aplikację webową', webNote: 'Logowanie uruchomimy przy premierze.',
+    webAlt: 'ZEANO Pocket z kodem QR: zeskanuj, żeby połączyć urządzenie z aplikacją rodziny',
+  },
+  en: {
+    title: 'App', desc: 'The ZEANO family app for phone and browser: contacts, reminders, messages and settings for a loved one’s device - from a distance.',
+    h1: 'Care', h1Soft: 'from a distance.',
+    lead: 'An app for family and carers. Set up a loved one’s device and look after it, even when you are far apart.',
+    soonIn: 'Coming soon to', avail: 'The app will be available when the device launches.',
+    heroAlt: 'ZEANO Pocket showing a family update: Ania added the contact Basia',
+    canH: 'What you can do', canHSoft: 'in the app.',
+    can: [
+      ['Contacts', 'Add the people your loved one should call. Choose who goes under the green button.'],
+      ['Reminders and messages', 'Medication, appointments, a short “Coming at 3” - they appear on the screen straight away.'],
+      ['Peace of mind', 'Check that the device is charged and has signal. No need to call and ask.'],
+      ['Several people, one family', 'Invite siblings or a carer to look after the device together.'],
+    ],
+    stepsH: 'Ready', stepsHSoft: 'in three steps.',
+    stepsP: 'Set-up is done by the family, not by the person who will use the device. It takes a few minutes.',
+    steps: [
+      ['szalwia-wifi', 'Connect to Wi-Fi', 'Turn on ZEANO Pocket and scan the code on its screen with your phone. You pick the home network - no typing on the device.', 'ZEANO Pocket showing a QR code to connect to Wi-Fi'],
+      ['grafit-pair', 'Add it to the app', 'Scan the second code and the device appears in the family app. You can invite siblings or a carer.', 'ZEANO Pocket showing the family app QR code'],
+      ['kreda-sync', 'Set up what matters', 'Add contacts, reminders and favourite stations. The device shows a short note about every change.', 'ZEANO Pocket showing: Ania added the contact Basia'],
+    ],
+    webH: 'Comfortable', webHSoft: 'on a big screen.',
+    webLead: 'All app features in the browser - on a computer or tablet. You connect the device to the app by scanning the QR code on its screen.',
+    webBtn: 'Open the web app', webNote: 'Sign-in will open at launch.',
+    webAlt: 'ZEANO Pocket showing a QR code: scan it to connect the device with the family app',
+  },
+}[lang];
+---
+<Base title={T.title} description={T.desc}>
+  <section class="app-hero">
+    <div class="wrap grid">
+      <div class="copy">
+        <h1 class="h-xl">{T.h1}<br /><span class="soft">{T.h1Soft}</span></h1>
+        <p class="lead">{T.lead}</p>
+        <div class="stores">
+          <span class="store" aria-disabled="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>
+            <span><small>{T.soonIn}</small>App Store</span>
+          </span>
+          <span class="store" aria-disabled="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.2.2-.3.6-.3 1v17.4c0 .4.1.8.3 1l9.7-9.7-9.7-9.7zm10.5 10.5l2.7 2.7-11.2 6.4 8.5-9.1zm0-1.6L5.6 2.1l11.2 6.4-2.7 2.7zm3.6.1l3 1.7c.9.5.9 1.3 0 1.8l-3 1.7-3-3 3-2.2z"/></svg>
+            <span><small>{T.soonIn}</small>Google Play</span>
+          </span>
+        </div>
+        <p class="form-note">{T.avail}</p>
+      </div>
+      <div class="visual">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="phone-wrap"><Device variant="kreda" view="sync" eager label={T.heroAlt} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section can" aria-labelledby="can-title">
+    <div class="wrap">
+      <h2 id="can-title" class="h-l reveal">{T.canH}<br /><span class="soft">{T.canHSoft}</span></h2>
+      <ul class="can-grid rail">
+        {T.can.map(([h, p], i) => (
+          <li class="reveal" style={`--d:${i * .08}s`}>
+            <span class="num">0{i + 1}</span>
+            <h3 class="h-s">{h}</h3>
+            <p class="muted">{p}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-tight steps" aria-labelledby="steps-title">
+    <div class="wrap">
+      <div class="steps-head">
+        <h2 id="steps-title" class="h-l reveal">{T.stepsH}<br /><span class="soft">{T.stepsHSoft}</span></h2>
+        <p class="lead reveal" style="--d:.08s">{T.stepsP}</p>
+      </div>
+      <ol class="step-grid rail">
+        {T.steps.map(([file, h, p, alt], i) => (
+          <li class="step reveal" style={`--d:${i * 0.08}s`}>
+            <div class="step-vis"><Device file={file} label={alt} sizes="(max-width: 620px) 84vw, 33vw" /></div>
+            <div class="step-copy">
+              <span class="step-n">{i + 1}</span>
+              <h3 class="h-s">{h}</h3>
+              <p class="muted">{p}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-tight web" id="web" aria-labelledby="web-title">
+    <div class="wrap">
+      <div class="web-box">
+        <div class="web-copy">
+          <h2 id="web-title" class="h-l reveal" style="--d:.08s">{T.webH}<br />{T.webHSoft}</h2>
+          <p class="lead reveal" style="--d:.16s">{T.webLead}</p>
+          <div class="reveal" style="--d:.24s">
+            <span class="btn" aria-disabled="true">{T.webBtn}</span>
+            <p class="form-note web-note">{T.webNote}</p>
+          </div>
+        </div>
+        <div class="web-vis reveal">
+          <Device variant="grafit" view="pair" label={T.webAlt} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Newsletter id="nl-app" />
+</Base>
+
+<style>
+  .app-hero { padding-top: clamp(120px, 14vw, 170px); padding-bottom: clamp(40px, 6vw, 80px); overflow: hidden; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .copy { display: grid; gap: 24px; justify-items: start; }
+  .stores { display: flex; gap: 10px; flex-wrap: wrap; }
+  .store { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px 10px 18px; border-radius: 16px; background: var(--charcoal); color: var(--soft-white); opacity: .55; cursor: not-allowed; }
+  .store svg { width: 24px; height: 24px; fill: currentColor; }
+  .store span { display: grid; line-height: 1.15; font-weight: 600; font-size: 1.0625rem; }
+  .store small { font-size: .6875rem; font-weight: 400; opacity: .8; }
+  .visual { position: relative; display: grid; place-items: center; min-height: 620px; }
+  .ring { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--sage) 0 55%, transparent 56%), radial-gradient(circle, transparent 0 64%, rgba(216,222,211,.5) 64.5% 65%, transparent 65.5%); }
+  .phone-wrap { position: relative; width: min(118%, 700px); animation: up 1.2s var(--ease) both .2s; }
+  
+  @keyframes up { from { opacity: 0; transform: translateY(48px); } }
+
+  .can-grid { list-style: none; padding: 0; margin: clamp(40px, 5vw, 72px) 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .can-grid li { display: grid; gap: 12px; align-content: start; border-top: 1px solid var(--line-strong); padding-top: 24px; }
+  .num { font-family: var(--font-display); color: var(--text-2); font-weight: 500; }
+
+  .steps-head { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+  .step-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .step { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .step-vis { background: radial-gradient(circle at 50% 55%, #fff, #E9E9E5 85%); }
+  .step-vis :global(.device) { width: 112%; max-width: none; margin-left: -6%; }
+  .step-copy { padding: 22px 24px 26px; display: grid; gap: 10px; align-content: start; }
+  .step-n { width: 32px; height: 32px; border-radius: 50%; background: var(--charcoal); color: var(--soft-white); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: .9375rem; }
+  .web-box { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 5vw, 80px); align-items: center; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: clamp(28px, 5vw, 72px); overflow: hidden; }
+  .web-vis :global(.device) { width: 112%; max-width: none; margin-left: -6%; }
+  .web-copy { display: grid; gap: 22px; justify-items: start; }
+  .web-note { margin-top: 10px; }
+
+  @media (max-width: 960px) {
+    .grid, .web-box, .steps-head { grid-template-columns: 1fr; }
+    .step-grid { grid-template-columns: 1fr; }
+    .visual { min-height: 520px; }
+    .can-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .can-grid { grid-template-columns: 1fr; }
+  }
+</style>

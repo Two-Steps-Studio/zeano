@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { contact } from '../data/site';
+import { langFromUrl } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const T = {
+  pl: {
+    title: 'Dostępność', desc: 'Deklaracja dostępności strony ZEANO: powiększanie tekstu, obsługa klawiaturą, kontrast i ograniczenie animacji.',
+    h1: 'Strona dla każdego.', lead: 'Dostępność to fundament marki ZEANO - także na tej stronie.',
+    worksH: 'Co już działa',
+    works: [
+      'Przycisk <strong>AA</strong> w nagłówku powiększa tekst na całej stronie i zapamiętuje ustawienie.',
+      'Całą stronę można obsłużyć klawiaturą. Link „Przejdź do treści” pozwala pominąć menu.',
+      'Kontrast tekstu spełnia wymagania WCAG 2.2 na poziomie AA.',
+      'Animacje są wyłączane, jeśli w systemie ustawiono ograniczenie ruchu.',
+      'Formularze mają opisy pól i jasne komunikaty błędów.',
+      'Zdjęcia urządzenia mają opisy alternatywne dla czytników ekranu.',
+    ],
+    issueH: 'Coś nie działa?', issue: 'Napisz do nas:', issueEnd: 'Każde zgłoszenie traktujemy priorytetowo.',
+  },
+  en: {
+    title: 'Accessibility', desc: 'ZEANO website accessibility statement: larger text, keyboard navigation, contrast and reduced motion.',
+    h1: 'A site for everyone.', lead: 'Accessibility is the foundation of the ZEANO brand - on this website too.',
+    worksH: 'What already works',
+    works: [
+      'The <strong>AA</strong> button in the header enlarges the text across the whole site and remembers your choice.',
+      'The whole site can be used with a keyboard. The “Skip to content” link lets you skip the menu.',
+      'Text contrast meets WCAG 2.2 level AA.',
+      'Animations are turned off if reduced motion is set in your system.',
+      'Forms have field labels and clear error messages.',
+      'Device images have alternative text for screen readers.',
+    ],
+    issueH: 'Something not working?', issue: 'Write to us:', issueEnd: 'We treat every report as a priority.',
+  },
+}[lang];
+---
+<Base title={T.title} description={T.desc}>
+  <section class="page-hero">
+    <div class="wrap prose">
+      <h1 class="h-l">{T.h1}</h1>
+      <p class="lead">{T.lead}</p>
+      <h2 class="h-s">{T.worksH}</h2>
+      <ul>
+        {T.works.map((w) => <li set:html={w} />)}
+      </ul>
+      <h2 class="h-s">{T.issueH}</h2>
+      <p class="muted">{T.issue} <a href={`mailto:${contact.support}`}>{contact.support}</a>. {T.issueEnd}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prose { display: grid; gap: 22px; max-width: 760px; }
+  .prose h2 { margin-top: 24px; }
+  ul { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; color: var(--text-2); }
+</style>

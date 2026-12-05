@@ -1,0 +1,121 @@
+---
+import Logo from './Logo.astro';
+import { nav } from '../data/site';
+import { langFromUrl, path as route, switchPath, t } from '../i18n';
+const lang = langFromUrl(Astro.url);
+const T = t(lang);
+const other = lang === 'pl' ? 'en' : 'pl';
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const items = nav(lang);
+const join = `${route('home', lang)}#zapisz`;
+---
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a href={route('home', lang)} class="brand" aria-label={T.homeLabel}><Logo /></a>
+
+    <nav class="nav" aria-label={T.mainNav}>
+      <ul>
+        {items.map((item) => (
+          <li><a href={item.href} aria-current={here.startsWith(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="lang" href={switchPath(Astro.url, other)} hreflang={other} lang={other} aria-label={`${T.otherLangShort} - ${T.otherLang}`} title={T.otherLang}>{T.otherLangShort}</a>
+      <button class="text-toggle" type="button" data-text-toggle aria-pressed="false" title={T.textSize}>
+        <span aria-hidden="true">A<span>A</span></span>
+        <span class="sr-only">{T.textSizeSr}</span>
+      </button>
+      <a href={join} class="btn btn-primary cta">{T.join}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+        <span class="sr-only">{T.menu}</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile" id="mobile-menu" hidden data-menu>
+    <nav aria-label={T.mobileNav} class="wrap">
+      <ul>
+        {items.map((item, i) => (
+          <li style={`--i:${i}`}><a href={item.href}>{item.label}</a></li>
+        ))}
+        <li style={`--i:${items.length}`}><a href={switchPath(Astro.url, other)} hreflang={other} lang={other}>{T.otherLang}</a></li>
+      </ul>
+      <a href={join} class="btn btn-primary">{T.join}</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    transition: transform .5s var(--ease);
+  }
+  /* Blur lives on a pseudo-element: backdrop-filter on the header itself would make it the
+     containing block of the fixed mobile menu and clip the menu to the bar's height. */
+  .site-header::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: rgba(247,247,244,.78);
+    backdrop-filter: saturate(1.6) blur(18px);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    box-shadow: 0 1px 0 var(--line);
+    opacity: 0; transition: opacity .4s var(--ease);
+  }
+  .site-header.is-scrolled::before, .site-header.is-open::before { opacity: 1; }
+  .site-header.is-hidden:not(.is-open) { transform: translateY(-100%); }
+  /* no slide-in when opening: any transform in progress would clip the fixed menu */
+  .site-header.is-open { transform: none; transition: none; }
+  .site-header.is-open::before { background: var(--soft-white); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 84px; gap: 24px; }
+  .brand { text-decoration: none; border-radius: 8px; display: block; }
+  .brand :global(.logo) { height: 26px; }
+
+  .nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 4px; border-radius: 999px; }
+  .nav a {
+    display: block; padding: 10px 16px; border-radius: 999px;
+    font-size: .9375rem; color: var(--text-2); text-decoration: none;
+    transition: color .25s, background .25s;
+  }
+  .nav a:hover { color: var(--charcoal); background: rgba(36,37,34,.05); }
+  .nav a[aria-current='page'] { color: var(--charcoal); background: var(--pure-white); box-shadow: 0 0 0 1px var(--line); }
+
+  .actions { display: flex; align-items: center; gap: 10px; }
+  .cta { --h: 46px; padding: 0 22px; font-size: .9375rem; }
+  .lang {
+    display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--pure-white); text-decoration: none;
+    font-weight: 600; font-size: .8125rem; letter-spacing: .04em; transition: border-color .25s;
+  }
+  .lang:hover { border-color: var(--charcoal); }
+  .text-toggle {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--pure-white); cursor: pointer;
+    font-family: var(--font-display); font-weight: 700; font-size: .8125rem;
+    transition: border-color .25s, background .25s, color .25s;
+  }
+  .text-toggle span span { font-size: 1.1875rem; }
+  .text-toggle:hover { border-color: var(--charcoal); }
+  .text-toggle[aria-pressed='true'] { background: var(--charcoal); color: var(--soft-white); border-color: var(--charcoal); }
+
+  .menu-btn { display: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--pure-white); cursor: pointer; }
+  .bars { display: grid; gap: 6px; justify-items: center; }
+  .bars i { display: block; width: 18px; height: 1.5px; background: var(--charcoal); transition: transform .4s var(--ease); }
+  .menu-btn[aria-expanded='true'] .bars i:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .bars i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+
+  .mobile { position: fixed; inset: 84px 0 0; background: var(--soft-white); padding-top: 24px; overflow-y: auto; }
+  .mobile ul { list-style: none; margin: 0 0 32px; padding: 0; }
+  .mobile li { border-bottom: 1px solid var(--line); animation: menuIn .6s var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
+  .mobile li a { display: block; padding: 20px 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; letter-spacing: -.03em; text-decoration: none; }
+  .mobile .btn { width: 100%; }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(12px); } }
+
+  @media (max-width: 980px) {
+    .nav, .cta { display: none; }
+    .menu-btn { display: inline-grid; place-items: center; }
+    .bar { height: 72px; }
+    .mobile { inset: 72px 0 0; }
+  }
+</style>

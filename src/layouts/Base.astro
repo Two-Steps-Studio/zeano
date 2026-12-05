@@ -1,0 +1,267 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { owner, siteUrl, contact } from '../data/site';
+import { langFromUrl, routeKeyFromUrl, routes, ogLocale, t, locales, switchPath } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;          // absolute path under /public, 1200x630
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: 'website' | 'product' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  preload?: string;        // above-the-fold image to fetch early
+  stickyCta?: boolean;     // phones: sticky "join the waitlist" button
+}
+const lang = langFromUrl(Astro.url);
+const T = t(lang);
+const defaults = {
+  pl: {
+    title: 'ZEANO - proste urządzenie do kontaktu z bliskimi',
+    description: 'ZEANO Pocket to proste urządzenie do rozmów z bliskimi, przypomnień, radia i pogody - zaprojektowane z myślą o dostępności. Dołącz do listy oczekujących.',
+    imageAlt: 'ZEANO Pocket - urządzenie z czytelnym ekranem, dużymi przyciskami i pokrętłem głośności',
+  },
+  en: {
+    title: 'ZEANO - a simple device for staying in touch with loved ones',
+    description: 'ZEANO Pocket is a simple device for calls with loved ones, reminders, radio and weather - designed with accessibility in mind. Join the waitlist.',
+    imageAlt: 'ZEANO Pocket - a device with a clear screen, large buttons and a volume dial',
+  },
+}[lang];
+const {
+  title,
+  description = defaults.description,
+  image = '/og/zeano-og.png',
+  imageAlt = defaults.imageAlt,
+  noindex = false,
+  type = 'website',
+  jsonLd,
+  preload,
+  stickyCta = false,
+} = Astro.props;
+const fullTitle = title ? `${title} - ZEANO` : defaults.title;
+const key = routeKeyFromUrl(Astro.url);
+const canonical = new URL(key ? routes[key][lang] : Astro.url.pathname, siteUrl).href;
+const alternates = key ? locales.map((l) => ({ lang: l, href: new URL(routes[key][l], siteUrl).href })) : [];
+const imageUrl = new URL(image, siteUrl).href;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${siteUrl}/#organization`,
+  name: owner.name,
+  url: siteUrl,
+  email: contact.email,
+  description: lang === 'pl'
+    ? 'Two Steps Studio tworzy markę ZEANO: prostą, dostępną technologię do kontaktu z bliskimi. Pierwszy produkt to ZEANO Pocket.'
+    : 'Two Steps Studio makes ZEANO: simple, accessible technology for staying in touch with loved ones. The first product is ZEANO Pocket.',
+  logo: { '@type': 'ImageObject', url: `${siteUrl}/icon-512.png`, width: 512, height: 512 },
+  contactPoint: [
+    { '@type': 'ContactPoint', contactType: 'customer support', email: contact.support, availableLanguage: ['Polish', 'English'] },
+    { '@type': 'ContactPoint', contactType: 'sales', email: contact.email, availableLanguage: ['Polish', 'English'] },
+  ],
+  knowsAbout: ['ZEANO Pocket', 'accessible technology', 'communication device', 'assistive technology'],
+  brand: {
+    '@type': 'Brand',
+    name: 'ZEANO',
+    logo: `${siteUrl}/zeano-logo.svg`,
+    slogan: lang === 'pl' ? 'Technologia, która przybliża' : 'Technology that brings people closer',
+  },
+};
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${siteUrl}/#website`,
+  url: siteUrl,
+  name: 'ZEANO',
+  inLanguage: ['pl-PL', 'en'],
+  description: defaults.description,
+  keywords: lang === 'pl' ? 'ZEANO Pocket, urządzenie do kontaktu z bliskimi, prosty telefon, dostępna technologia, przypomnienia o lekach' : 'ZEANO Pocket, device for staying in touch with loved ones, simple phone, accessible technology, medication reminders',
+  publisher: { '@id': `${siteUrl}/#organization` },
+};
+const otherLang = lang === 'pl' ? 'en' : 'pl';
+const hint = {
+  pl: { text: 'This page is also available in English.', link: 'Switch to English', close: 'Close' },
+  en: { text: 'Ta strona jest też dostępna po polsku.', link: 'Przejdź na polski', close: 'Zamknij' },
+}[lang];
+const ld = [org, website, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+<!doctype html>
+<html lang={lang} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {key && <link rel="alternate" hreflang="x-default" href={new URL(routes[key].pl, siteUrl).href} />}
+    {key && <link rel="alternate" type="text/markdown" href={routes[key][lang].endsWith('/') ? `${routes[key][lang]}index.md` : `${routes[key][lang]}.md`} />}
+    <link rel="help" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <meta name="theme-color" content="#F7F7F4" />
+    <meta name="author" content={owner.name} />
+    <meta name="copyright" content={`© ${new Date().getFullYear()} ${owner.name}`} />
+    <meta name="application-name" content="ZEANO" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {preload && <link rel="preload" as="image" type="image/webp" fetchpriority="high" href={preload} imagesrcset={`${preload.replace(/\.webp$/, '-800.webp')} 800w, ${preload} 1600w`} imagesizes="(max-width: 900px) 100vw, 60vw" />}
+
+    <meta property="og:site_name" content="ZEANO" />
+    <meta property="og:type" content={type === 'product' ? 'product' : type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <script is:inline>
+      document.documentElement.classList.remove('no-js');
+      try { if (localStorage.getItem('zeano-text') === 'large') document.documentElement.dataset.text = 'large'; } catch (e) {}
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">{T.skip}</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <div class="lang-hint" lang={otherLang} data-lang-hint data-want={otherLang} hidden>
+      <p>{hint.text}</p>
+      <a href={switchPath(Astro.url, otherLang)} hreflang={otherLang}>{hint.link} <span aria-hidden="true">→</span></a>
+      <button type="button" aria-label={hint.close} data-lang-hint-close>×</button>
+    </div>
+    {stickyCta && (
+      <a class="sticky-cta" href={`${routes.home[lang]}#zapisz`} data-sticky-cta aria-hidden="true" tabindex="-1">
+        {T.join} <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    )}
+
+    <script>
+      import { submitForm, type FormKind } from '../scripts/submit';
+
+      // --- Header state on scroll ---
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      let lastY = 0;
+      const onScroll = () => {
+        const y = window.scrollY;
+        header?.classList.toggle('is-scrolled', y > 12);
+        const menuOpen = document.querySelector('[data-menu-btn]')?.getAttribute('aria-expanded') === 'true';
+        header?.classList.toggle('is-hidden', !menuOpen && y > 480 && y > lastY + 4);
+        if (y < lastY - 4 || y < 480) header?.classList.remove('is-hidden');
+        lastY = y;
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // --- Text size toggle (accessibility) ---
+      const toggle = document.querySelector<HTMLButtonElement>('[data-text-toggle]');
+      const syncToggle = () => toggle?.setAttribute('aria-pressed', String(document.documentElement.dataset.text === 'large'));
+      syncToggle();
+      toggle?.addEventListener('click', () => {
+        const large = document.documentElement.dataset.text !== 'large';
+        if (large) document.documentElement.dataset.text = 'large';
+        else delete document.documentElement.dataset.text;
+        try { localStorage.setItem('zeano-text', large ? 'large' : 'normal'); } catch (e) {}
+        syncToggle();
+      });
+
+      // --- Mobile menu ---
+      const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+      const menu = document.querySelector<HTMLElement>('[data-menu]');
+      const setMenu = (open: boolean) => {
+        menuBtn?.setAttribute('aria-expanded', String(open));
+        if (menu) menu.hidden = !open;
+        header?.classList.toggle('is-open', open);
+        if (open) header?.classList.remove('is-hidden');
+        document.body.style.overflow = open ? 'hidden' : '';
+      };
+      menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+      menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+      // --- Sticky CTA (phones): visible after the hero, hidden while a sign-up form or the footer is on screen ---
+      const sticky = document.querySelector<HTMLElement>('[data-sticky-cta]');
+      if (sticky) {
+        const blockers = new Set<Element>();
+        const update = () => {
+          const show = window.scrollY > 520 && blockers.size === 0;
+          sticky.classList.toggle('is-on', show);
+          sticky.setAttribute('aria-hidden', String(!show));
+          sticky.tabIndex = show ? 0 : -1;
+        };
+        const bo = new IntersectionObserver((entries) => {
+          entries.forEach((en) => (en.isIntersecting ? blockers.add(en.target) : blockers.delete(en.target)));
+          update();
+        });
+        document.querySelectorAll('[data-local-form="waitlist"], [data-waitlist], .newsletter, .site-footer').forEach((el) => bo.observe(el));
+        window.addEventListener('scroll', update, { passive: true });
+      }
+
+      // --- Language hint: offer the other language when the browser prefers it (no redirect) ---
+      const lh = document.querySelector<HTMLElement>('[data-lang-hint]');
+      if (lh) {
+        const want = lh.dataset.want || '';
+        const prefs = (navigator.languages || [navigator.language]).map((l) => l.toLowerCase().slice(0, 2));
+        let dismissed = false;
+        try { dismissed = localStorage.getItem('zeano-lang-hint') === '1'; } catch (e) {}
+        const prefersOther = prefs[0] === want || (want === 'en' && !prefs.includes('pl'));
+        if (!dismissed && prefersOther) lh.hidden = false;
+        lh.querySelector('[data-lang-hint-close]')?.addEventListener('click', () => {
+          lh.hidden = true;
+          try { localStorage.setItem('zeano-lang-hint', '1'); } catch (e) {}
+        });
+        lh.querySelector('a')?.addEventListener('click', () => { try { localStorage.setItem('zeano-lang-hint', '1'); } catch (e) {} });
+      }
+
+      // --- Reveal on scroll ---
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // --- Forms: one shared sender (src/scripts/submit.ts) ---
+      document.querySelectorAll<HTMLFormElement>('[data-local-form]').forEach((form) => {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = form.querySelector<HTMLElement>('[data-status]');
+          const email = form.querySelector<HTMLInputElement>('input[type="email"]');
+          const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+          if (!form.checkValidity()) {
+            if (status) status.textContent = email && !email.validity.valid ? (form.dataset.badEmail || '') : (form.dataset.required || '');
+            (form.querySelector(':invalid') as HTMLElement | null)?.focus();
+            return;
+          }
+          if (form.getAttribute('aria-busy') === 'true') return;
+          form.setAttribute('aria-busy', 'true');
+          if (button) button.disabled = true;
+          const fields = Object.fromEntries(new FormData(form).entries());
+          const res = await submitForm(form.dataset.localForm as FormKind, fields);
+          form.removeAttribute('aria-busy');
+          if (button) button.disabled = false;
+          if (!res.ok) { if (status) status.textContent = form.dataset.error || ''; return; }
+          if (status) status.textContent = (res.duplicate ? form.dataset.dup : form.dataset.success) || '';
+          form.reset();
+        });
+      });
+    </script>
+  </body>
+</html>

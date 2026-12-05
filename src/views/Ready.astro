@@ -1,0 +1,350 @@
+---
+import Base from '../layouts/Base.astro';
+import Device from '../components/Device.astro';
+import { variants } from '../data/site';
+import { langFromUrl, path } from '../i18n';
+
+const lang = langFromUrl(Astro.url);
+const T = {
+  pl: {
+    title: 'Przygotuj ZEANO dla siebie', desc: 'Powiedz nam, dla kogo jest ZEANO Pocket i co jest dla Ciebie ważne. Zarezerwuj bezpłatne miejsce na liście oczekujących.',
+    h1: ['Przygotuj ZEANO', 'dla siebie.'], lead: 'Trzy krótkie pytania i adres e-mail. Twoje odpowiedzi pomogą nam dopracować urządzenie, zanim trafi do sprzedaży.',
+    who: 'Dla kogo jest ZEANO?',
+    whoOptions: [['ja', 'Dla mnie', 'Chcę prostszej technologii na co dzień.'], ['rodzic', 'Dla rodzica lub dziadka', 'Chcę być bliżej, nawet z daleka.'], ['dziecko', 'Dla dziecka', 'Bezpieczny kontakt bez smartfona.'], ['inna', 'Dla kogoś innego', 'Dla podopiecznego, przyjaciela, sąsiada.']],
+    needsH: 'Co jest dla Ciebie ważne?', needsHint: 'Wybierz dowolną liczbę. Nic nie jest obowiązkowe.',
+    needs: ['Rozmowy z bliskimi jednym przyciskiem', 'Duży, czytelny ekran', 'Przypomnienia o lekach i wizytach', 'Radio i muzyka od rodziny', 'Głośny i wyraźny dźwięk', 'Konfiguracja przez rodzinę na odległość', 'Łatwa obsługa przy ograniczeniach ruchowych', 'Łatwa obsługa przy słabszym wzroku', 'Ładny design, który pasuje do domu', 'Jak najmniej funkcji'],
+    finishH: 'Które wykończenie?', finishNote: 'Wybór możesz zmienić w dowolnym momencie przed zamówieniem.',
+    whereH: 'Gdzie mamy napisać?', name: 'Imię', optional: '(opcjonalnie)', email: 'Adres e-mail',
+    consent: 'Zgadzam się na kontakt w sprawie listy oczekujących i startu sprzedaży ZEANO. Zasady opisujemy w', consentLink: 'polityce prywatności',
+    nl: 'Chcę też dostawać newsletter (raz w miesiącu).',
+    back: 'Wstecz', next: 'Dalej', submit: 'Zarezerwuj miejsce',
+    doneH: 'Gotowe.', doneHSoft: 'Masz miejsce na liście.', doneP: 'Napiszemy do Ciebie, gdy tylko otworzymy sprzedaż.',
+    seeDevice: 'Poznaj ZEANO Pocket', home: 'Wróć na stronę główną',
+    aside: 'Twoje ZEANO', sumWho: 'Dla kogo', sumFinish: 'Wykończenie', sumNeeds: 'Ważne',
+    step0: 'Krok 1 z 4',
+    js: { step: 'Krok {i} z {n}', more: 'i {n} więcej', badEmail: 'Ten adres wygląda na niepełny. Sprawdź go, proszę.', noEmail: 'Wpisz adres e-mail, abyśmy mogli się z Tobą skontaktować.', noConsent: 'Potrzebujemy Twojej zgody, aby wysłać wiadomość o starcie sprzedaży.', thanks: 'Dziękujemy!', thanksName: 'Dziękujemy, {name}!', willWrite: 'Napiszemy na {email}, gdy tylko otworzymy sprzedaż.', error: 'Nie udało się wysłać. Sprawdź połączenie z internetem i spróbuj ponownie.', dup: 'Ten adres jest już na liście - masz swoje miejsce.' },
+  },
+  en: {
+    title: 'Get ZEANO ready for you', desc: 'Tell us who ZEANO Pocket is for and what matters to you. Reserve a free place on the waitlist.',
+    h1: ['Get ZEANO', 'ready for you.'], lead: 'Three short questions and your email address. Your answers help us refine the device before it goes on sale.',
+    who: 'Who is ZEANO for?',
+    whoOptions: [['ja', 'For me', 'I want simpler everyday technology.'], ['rodzic', 'For a parent or grandparent', 'I want to be closer, even from afar.'], ['dziecko', 'For a child', 'Safe contact without a smartphone.'], ['inna', 'For someone else', 'For someone in my care, a friend, a neighbour.']],
+    needsH: 'What matters to you?', needsHint: 'Choose as many as you like. Nothing is required.',
+    needs: ['Calling loved ones with one button', 'A large, clear screen', 'Medication and appointment reminders', 'Radio and music from family', 'Loud, clear sound', 'Set-up by family from a distance', 'Easy to use with limited mobility', 'Easy to use with weaker eyesight', 'A nice design that fits the home', 'As few features as possible'],
+    finishH: 'Which finish?', finishNote: 'You can change your choice at any time before ordering.',
+    whereH: 'Where should we write?', name: 'First name', optional: '(optional)', email: 'Email address',
+    consent: 'I agree to be contacted about the ZEANO waitlist and the start of sales. The rules are described in our', consentLink: 'privacy policy',
+    nl: 'I would also like the newsletter (once a month).',
+    back: 'Back', next: 'Next', submit: 'Reserve my place',
+    doneH: 'Done.', doneHSoft: 'You have a place on the list.', doneP: 'We will write to you as soon as sales open.',
+    seeDevice: 'Discover ZEANO Pocket', home: 'Back to the home page',
+    aside: 'Your ZEANO', sumWho: 'For', sumFinish: 'Finish', sumNeeds: 'Important',
+    step0: 'Step 1 of 4',
+    js: { step: 'Step {i} of {n}', more: 'and {n} more', badEmail: 'This address looks incomplete. Please check it.', noEmail: 'Enter your email address so we can contact you.', noConsent: 'We need your consent to send you a message about the start of sales.', thanks: 'Thank you!', thanksName: 'Thank you, {name}!', willWrite: 'We will write to {email} as soon as sales open.', error: 'Sending failed. Please check your internet connection and try again.', dup: 'This address is already on the list - your place is saved.' },
+  },
+}[lang];
+---
+<Base title={T.title} description={T.desc}>
+  <section class="flow">
+    <div class="wrap layout">
+      <div class="main">
+        <div class="intro">
+          <h1 class="h-l">{T.h1[0]}<br />{T.h1[1]}</h1>
+          <p class="lead">{T.lead}</p>
+        </div>
+
+        <div class="progress" aria-hidden="true">
+          <span class="seg is-on"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+        </div>
+        <p class="step-count" aria-live="polite" data-count>{T.step0}</p>
+
+        <form class="wl-form" data-waitlist data-i18n={JSON.stringify(T.js)} novalidate>
+          <fieldset class="step is-active" data-step="1">
+            <legend class="h-m" tabindex="-1">{T.who}</legend>
+            <div class="opts">
+              {T.whoOptions.map(([v, h, d], i) => (
+                <label class="opt">
+                  <input type="radio" name="dla_kogo" value={v} required checked={i === 0} />
+                  <span class="opt-body"><strong>{h}</strong><small>{d}</small></span>
+                  <span class="tick" aria-hidden="true"></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="step" data-step="2" hidden>
+            <legend class="h-m" tabindex="-1">{T.needsH}</legend>
+            <p class="muted hint">{T.needsHint}</p>
+            <div class="chips">
+              {T.needs.map((n) => (
+                <label class="pick">
+                  <input type="checkbox" name="potrzeby" value={n} />
+                  <span>{n}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="step" data-step="3" hidden>
+            <legend class="h-m" tabindex="-1">{T.finishH}</legend>
+            <div class="vars">
+              {variants.map((v, i) => (
+                <label class="var">
+                  <input type="radio" name="wariant" value={v.id} checked={i === 0} data-name={v.name[lang]} />
+                  <span class="var-vis"><Device variant={v.id} view="front" /></span>
+                  <span class="var-name"><strong>{v.name[lang]}</strong><small>{v.note[lang]}</small></span>
+                </label>
+              ))}
+            </div>
+            <p class="form-note">{T.finishNote}</p>
+          </fieldset>
+
+          <fieldset class="step" data-step="4" hidden>
+            <legend class="h-m" tabindex="-1">{T.whereH}</legend>
+            <div class="fields">
+              <div class="field">
+                <label for="wl-name">{T.name} <span class="soft">{T.optional}</span></label>
+                <input id="wl-name" name="imie" class="input" autocomplete="given-name" />
+              </div>
+              <div class="field">
+                <label for="wl-email">{T.email}</label>
+                <input id="wl-email" name="email" type="email" class="input" autocomplete="email" required aria-describedby="wl-email-err" />
+                <p class="err" id="wl-email-err" data-err="email"></p>
+              </div>
+              <label class="check">
+                <input type="checkbox" name="zgoda" required aria-describedby="wl-consent-err" />
+                <span>{T.consent} <a href={path('privacy', lang)}>{T.consentLink}</a>.</span>
+              </label>
+              <p class="err" id="wl-consent-err" data-err="zgoda"></p>
+              <label class="check">
+                <input type="checkbox" name="newsletter" value="tak" />
+                <span>{T.nl}</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <p class="err" role="alert" data-send-err></p>
+          <div class="nav-btns">
+            <button type="button" class="btn btn-ghost" data-back hidden>{T.back}</button>
+            <button type="button" class="btn btn-primary" data-next>{T.next} <span class="arrow" aria-hidden="true">→</span></button>
+            <button type="submit" class="btn btn-primary" data-submit hidden>{T.submit} <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <div class="done" data-done hidden tabindex="-1">
+          <span class="done-mark" aria-hidden="true"></span>
+          <h2 class="h-l">{T.doneH} <span class="soft">{T.doneHSoft}</span></h2>
+          <p class="lead" data-done-text>{T.doneP}</p>
+          <div class="ctas">
+            <a href={path('device', lang)} class="btn btn-ghost">{T.seeDevice}</a>
+            <a href={path('home', lang)} class="btn btn-primary">{T.home}</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side" aria-label={T.aside}>
+        <div class="preview">
+          {variants.map((v, i) => (
+            <div class:list={['pv', { active: i === 0 }]} data-pv={v.id} aria-hidden={i !== 0 ? 'true' : undefined}>
+              <Device variant={v.id} view="hero" eager={i === 0} />
+            </div>
+          ))}
+        </div>
+        <dl class="summary">
+          <div><dt>{T.sumWho}</dt><dd data-sum="dla_kogo">{T.whoOptions[0][1]}</dd></div>
+          <div><dt>{T.sumFinish}</dt><dd data-sum="wariant">{variants[0].name[lang]}</dd></div>
+          <div><dt>{T.sumNeeds}</dt><dd data-sum="potrzeby">-</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .flow { padding-top: clamp(120px, 13vw, 168px); padding-bottom: clamp(80px, 10vw, 140px); }
+  .layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .main { min-width: 0; }
+  .intro { display: grid; gap: 20px; margin-bottom: 48px; }
+
+  .progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .seg { height: 4px; border-radius: 4px; background: var(--mist); position: relative; overflow: hidden; }
+  .seg::after { content: ''; position: absolute; inset: 0; background: var(--charcoal); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+  .seg.is-on::after { transform: scaleX(1); }
+  .step-count { font-size: .875rem; color: var(--text-2); margin: 12px 0 32px; }
+
+  .step { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .step.is-active { animation: stepIn .6s var(--ease); }
+  @keyframes stepIn { from { opacity: 0; transform: translateX(16px); } }
+  .step legend { padding: 0; margin-bottom: 24px; outline: none; }
+  .hint { margin: -12px 0 20px; }
+
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { position: relative; display: flex; gap: 16px; align-items: flex-start; padding: 22px; min-height: 120px; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); cursor: pointer; transition: border-color .25s, box-shadow .25s; }
+  .opt:hover { border-color: var(--stone); }
+  .opt input { position: absolute; opacity: 0; }
+  .opt-body { display: grid; gap: 4px; flex: 1; }
+  .opt-body strong { font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; letter-spacing: -.01em; }
+  .opt-body small { font-size: .9375rem; color: var(--text-2); }
+  .tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); flex: none; transition: all .25s var(--ease); }
+  .opt:has(input:checked) { border-color: var(--charcoal); box-shadow: 0 0 0 1px var(--charcoal); }
+  .opt:has(input:checked) .tick { border: 7px solid var(--charcoal); }
+  .opt:has(input:focus-visible) { outline: 3px solid var(--charcoal); outline-offset: 3px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pick { position: relative; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; }
+  .pick span { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; border-radius: 999px; background: var(--pure-white); border: 1px solid var(--line-strong); font-size: .9375rem; transition: all .25s var(--ease); }
+  .pick span::before { content: '+'; font-size: 1.125rem; line-height: 1; color: var(--text-2); }
+  .pick:hover span { border-color: var(--charcoal); }
+  .pick input:checked + span { background: var(--charcoal); color: var(--soft-white); border-color: var(--charcoal); }
+  .pick input:checked + span::before { content: '✓'; color: var(--sage); font-size: .9375rem; }
+  .pick input:focus-visible + span { outline: 3px solid var(--charcoal); outline-offset: 3px; }
+
+  .vars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .var { position: relative; display: grid; gap: 12px; padding: 20px 16px; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); cursor: pointer; text-align: center; transition: border-color .25s, box-shadow .25s; }
+  .var input { position: absolute; opacity: 0; }
+  .var-vis { width: 100%; margin: 0 auto; transition: transform .5s var(--ease); }
+  .var:hover .var-vis { transform: translateY(-4px); }
+  .var-name { display: grid; }
+  .var-name strong { font-family: var(--font-display); font-weight: 600; }
+  .var-name small { color: var(--text-2); font-size: .8125rem; }
+  .var:has(input:checked) { border-color: var(--charcoal); box-shadow: 0 0 0 1px var(--charcoal); }
+  .var:has(input:focus-visible) { outline: 3px solid var(--charcoal); outline-offset: 3px; }
+
+  .fields { display: grid; gap: 20px; max-width: 520px; }
+  .err { color: #A23B2C; font-size: .875rem; min-height: 0; }
+  .err:empty { display: none; }
+
+  .nav-btns { display: flex; gap: 10px; margin-top: 40px; }
+
+  .done { display: grid; gap: 24px; justify-items: start; outline: none; animation: stepIn .8s var(--ease); }
+  .done-mark { width: 72px; height: 72px; border-radius: 50%; background: var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.5 3.5 7.5-8' fill='none' stroke='%23242522' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 36px no-repeat; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .side { position: sticky; top: 108px; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: 28px; display: grid; gap: 20px; }
+  .preview { display: grid; place-items: center; border-radius: var(--radius-l); background: radial-gradient(circle at 50% 55%, #fff, var(--mist) 80%); padding: 12px 0; }
+  .pv { grid-area: 1 / 1; width: 96%; opacity: 0; transform: scale(.94) translateY(16px); transition: opacity .5s var(--ease), transform .7s var(--ease); }
+  .pv.active { opacity: 1; transform: none; }
+  .summary { margin: 0; display: grid; }
+  .summary div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+  .summary dt { color: var(--text-2); }
+  .summary dd { margin: 0; font-weight: 500; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { position: static; order: -1; grid-template-columns: 140px 1fr; align-items: center; padding: 16px; }
+    .preview { padding: 16px 0; }
+    .pv { width: 100%; }
+  }
+  @media (max-width: 620px) {
+    .opts { grid-template-columns: 1fr; }
+    .opt { min-height: 0; }
+    .vars { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .var { padding: 14px 8px; }
+    .var-name small { display: none; }
+    .nav-btns .btn { flex: 1; }
+    .side { display: none; }
+    .intro { margin-bottom: 32px; }
+  }
+</style>
+
+<script>
+  import { submitForm } from '../scripts/submit';
+  const form = document.querySelector<HTMLFormElement>('[data-waitlist]');
+  if (form) {
+    const L = JSON.parse(form.dataset.i18n || '{}');
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const segs = [...document.querySelectorAll<HTMLElement>('.progress .seg')];
+    const count = document.querySelector('[data-count]');
+    const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const done = document.querySelector<HTMLElement>('[data-done]')!;
+    let i = 0;
+
+    // Preselect variant from ?wariant=
+    const pre = new URLSearchParams(location.search).get('wariant');
+    if (pre) {
+      const r = form.querySelector<HTMLInputElement>(`input[name="wariant"][value="${CSS.escape(pre)}"]`);
+      if (r) r.checked = true;
+    }
+
+    const labelOf = (input: HTMLInputElement) =>
+      input.closest('label')?.querySelector('strong')?.textContent ?? input.value;
+
+    const syncSummary = () => {
+      const who = form.querySelector<HTMLInputElement>('input[name="dla_kogo"]:checked');
+      const v = form.querySelector<HTMLInputElement>('input[name="wariant"]:checked');
+      const n = [...form.querySelectorAll<HTMLInputElement>('input[name="potrzeby"]:checked')].map((x) => x.value);
+      const set = (k: string, t: string) => { const el = document.querySelector(`[data-sum="${k}"]`); if (el) el.textContent = t; };
+      if (who) set('dla_kogo', labelOf(who));
+      if (v) set('wariant', v.dataset.name || v.value);
+      set('potrzeby', n.length ? (n.length > 2 ? `${n.slice(0, 2).join(', ')} ${L.more.replace('{n}', String(n.length - 2))}` : n.join(', ')) : '-');
+      document.querySelectorAll<HTMLElement>('[data-pv]').forEach((p) => {
+        const on = p.dataset.pv === v?.value;
+        p.classList.toggle('active', on);
+        if (on) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true');
+      });
+    };
+    form.addEventListener('change', syncSummary);
+    syncSummary();
+
+    const show = (n: number, focus = true) => {
+      i = n;
+      steps.forEach((s, k) => { s.hidden = k !== i; s.classList.toggle('is-active', k === i); });
+      segs.forEach((s, k) => s.classList.toggle('is-on', k <= i));
+      if (count) count.textContent = L.step.replace('{i}', String(i + 1)).replace('{n}', String(steps.length));
+      back.hidden = i === 0;
+      next.hidden = i === steps.length - 1;
+      submit.hidden = i !== steps.length - 1;
+      if (focus) steps[i].querySelector<HTMLElement>('legend')?.focus();
+    };
+
+    next.addEventListener('click', () => show(Math.min(i + 1, steps.length - 1)));
+    back.addEventListener('click', () => show(Math.max(i - 1, 0)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = form.querySelector<HTMLInputElement>('input[name="email"]')!;
+      const consent = form.querySelector<HTMLInputElement>('input[name="zgoda"]')!;
+      const errE = form.querySelector('[data-err="email"]')!;
+      const errC = form.querySelector('[data-err="zgoda"]')!;
+      errE.textContent = email.validity.valid ? '' : (email.value ? L.badEmail : L.noEmail);
+      errC.textContent = consent.checked ? '' : L.noConsent;
+      email.setAttribute('aria-invalid', String(!email.validity.valid));
+      consent.setAttribute('aria-invalid', String(!consent.checked));
+      if (!email.validity.valid) { email.focus(); return; }
+      if (!consent.checked) { consent.focus(); return; }
+
+      const fd = new FormData(form);
+      const entry = {
+        dla_kogo: fd.get('dla_kogo'),
+        potrzeby: fd.getAll('potrzeby'),
+        wariant: fd.get('wariant'),
+        imie: fd.get('imie'),
+        email: fd.get('email'),
+        newsletter: fd.get('newsletter') === 'tak',
+        jezyk: document.documentElement.lang,
+        at: new Date().toISOString(),
+      };
+      const sendErr = form.querySelector<HTMLElement>('[data-send-err]');
+      if (sendErr) sendErr.textContent = '';
+      submit.disabled = true;
+      const res = await submitForm('waitlist', { ...entry, potrzeby: entry.potrzeby.join('; '), website: fd.get('website') || '' });
+      submit.disabled = false;
+      if (!res.ok) { if (sendErr) sendErr.textContent = L.error; return; }
+
+      const name = String(entry.imie || '').trim();
+      const txt = document.querySelector('[data-done-text]');
+      if (txt) txt.textContent = res.duplicate ? L.dup : `${name ? L.thanksName.replace('{name}', name) : L.thanks} ${L.willWrite.replace('{email}', String(entry.email))}`;
+      form.hidden = true;
+      document.querySelector<HTMLElement>('.progress')!.hidden = true;
+      if (count) count.textContent = '';
+      done.hidden = false;
+      done.focus();
+    });
+
+    show(0, false);
+  }
+</script>

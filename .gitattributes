@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.webm binary
+*.stl binary
+*.blend binary
+*.woff binary
+*.woff2 binary
+*.bat text eol=crlf

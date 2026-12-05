@@ -1,0 +1,436 @@
+---
+// ZEANO brand guidelines - internal page (noindex, not in navigation).
+import Base from '../../layouts/Base.astro';
+import Logo from '../../components/Logo.astro';
+import Device from '../../components/Device.astro';
+import { core, derived, functional, finishes, type, shape, contrast, rgb } from '../../data/brand';
+import { owner } from '../../data/site';
+import '@fontsource/atkinson-hyperlegible/700.css';
+
+const sections = [
+  ['marka', 'Marka'], ['nazwy', 'Nazewnictwo'], ['logo', 'Logo'], ['kolory', 'Kolory'], ['typografia', 'Typografia'],
+  ['ksztalty', 'Kształty i siatka'], ['komponenty', 'Komponenty'], ['obrazy', 'Rendery i obrazy'], ['ruch', 'Ruch'],
+  ['ton', 'Ton komunikacji'], ['dostepnosc', 'Dostępność'], ['zasady', 'Zasady strony'],
+];
+const pairs = [
+  ['#242522', '#F7F7F4', 'Tekst główny na tle'],
+  ['#5E5F59', '#F7F7F4', 'Tekst pomocniczy na tle'],
+  ['#85857E', '#F7F7F4', 'Druga linia nagłówka (tylko duży tekst)'],
+  ['#242522', '#D8DED3', 'Tekst na Soft Sage'],
+  ['#F7F7F4', '#242522', 'Jasny tekst na przycisku'],
+  ['#FFFFFF', '#2F7A55', 'Biały na zielonym „Dzwoń”'],
+  ['#A4A49C', '#F7F7F4', 'Stone Grey - tylko dekoracja'],
+];
+const grade = (r: number) => (r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA duży tekst' : 'Nie do tekstu');
+const voice = [
+  ['Naciśnij zielony przycisk, żeby zadzwonić.', 'Kliknij CTA, aby zainicjować połączenie głosowe.'],
+  ['Dla każdego, kto woli, gdy technologia po prostu działa.', 'Idealne urządzenie dla seniora!'],
+  ['Napiszemy, gdy otworzymy sprzedaż.', 'Nie przegap! Ostatnie miejsca! Zapisz się TERAZ!!!'],
+  ['Ten adres wygląda na niepełny. Sprawdź go, proszę.', 'Błąd walidacji pola e-mail (kod 422).'],
+  ['Bliscy pomagają z daleka.', 'Rewolucyjny ekosystem IoT nowej generacji.'],
+];
+---
+<Base title="Wytyczne marki" description="ZEANO - wytyczne marki: logo, kolory, typografia, komponenty, rendery, ton komunikacji i dostępność." noindex>
+  <section class="page-hero g-hero">
+    <div class="wrap">
+      <div class="g-logo"><Logo /></div>
+      <h1 class="h-xl">Wytyczne marki.</h1>
+      <p class="lead">Jak wygląda, brzmi i zachowuje się ZEANO - na stronie, w aplikacji, na urządzeniu i w materiałach. Jeden punkt odniesienia dla całego zespołu i partnerów.</p>
+      <p class="meta">Wersja 1.0 · 5 grudnia 2026 · {owner.name} · <a href="/marka/tokens.json" download>Pobierz tokeny (JSON)</a></p>
+    </div>
+  </section>
+
+  <div class="wrap g-grid">
+    <nav class="g-toc" aria-label="Spis treści wytycznych">
+      <ol>{sections.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ol>
+    </nav>
+
+    <div class="g-body">
+      <!-- MARKA -->
+      <section id="marka" class="g-sec">
+        <h2 class="h-l">Marka</h2>
+        <p class="lead">Prosta, dostępna technologia, która przybliża ludzi do tego, co ważne.</p>
+        <div class="cards3">
+          <div class="gcard"><h3 class="h-s">Misja</h3><p>Tworzymy technologię, która upraszcza codzienność i pozwala być bliżej tego, co naprawdę ważne.</p></div>
+          <div class="gcard"><h3 class="h-s">Wizja</h3><p>Połączony ekosystem dostępnych produktów i usług, które poprawiają codzienne życie. ZEANO Pocket to pierwszy z nich.</p></div>
+          <div class="gcard"><h3 class="h-s">Dla kogo</h3><p>Dla każdego: rodziców i dziadków, dzieci, osób z ograniczeniami i wszystkich, którzy cenią prostotę. Nigdy „sprzęt dla seniorów”.</p></div>
+        </div>
+        <h3 class="h-s sub">Osobowość</h3>
+        <ul class="tags">{['Minimalistyczna', 'Premium', 'Przyjazna', 'Spokojna', 'Godna zaufania', 'Ludzka', 'Nowoczesna', 'Dostępna'].map((t) => <li>{t}</li>)}</ul>
+        <h3 class="h-s sub">Unikamy</h3>
+        <ul class="tags tags-no">{['Futurystyki i cyberpunku', 'Agresywnej estetyki tech', 'Nadmiaru efektów', 'Infantylnego języka', 'Medycznego wyglądu', 'Zbędnej złożoności'].map((t) => <li>{t}</li>)}</ul>
+      </section>
+
+      <!-- NAZWY -->
+      <section id="nazwy" class="g-sec">
+        <h2 class="h-l">Nazewnictwo</h2>
+        <table class="gtable">
+          <thead><tr><th>Piszemy</th><th>Nie piszemy</th><th>Uwagi</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ZEANO</strong></td><td>Zeano, zeano, ZeAno</td><td>Nazwa marki zawsze wersalikami.</td></tr>
+            <tr><td><strong>ZEANO Pocket</strong></td><td>Zeano pocket, ZEANO-Pocket, Pocket (samo)</td><td>Pierwszy produkt. Słowo „Pocket” z wielkiej litery.</td></tr>
+            <tr><td><strong>Kreda, Grafit, Szałwia</strong></td><td>biały, czarny, zielony</td><td>Nazwy wykończeń. EN: Chalk, Graphite, Sage.</td></tr>
+            <tr><td><strong>aplikacja rodziny</strong></td><td>panel admina, dashboard</td><td>Aplikacja dla bliskich i opiekunów.</td></tr>
+            <tr><td><strong>{owner.name}</strong></td><td>-</td><td>Właściciel marki i praw do strony.</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Dawna robocza nazwa projektu nie pojawia się w żadnych materiałach zewnętrznych ani na ekranach urządzenia pokazywanych publicznie.</p>
+      </section>
+
+      <!-- LOGO -->
+      <section id="logo" class="g-sec">
+        <h2 class="h-l">Logo</h2>
+        <p>Znak łączy litery Z, E, A, N i O w jedną konstrukcję. Używamy go wyłącznie z pliku źródłowego - nigdy nie przerysowujemy ani nie składamy z fontu.</p>
+        <div class="logos">
+          <figure class="lg lg-light"><Logo /><figcaption>Podstawowe: Deep Charcoal na Soft White</figcaption></figure>
+          <figure class="lg lg-dark"><Logo /><figcaption>Odwrócone: Soft White na Deep Charcoal</figcaption></figure>
+          <figure class="lg lg-sage"><Logo /><figcaption>Na akcencie: Deep Charcoal na Soft Sage</figcaption></figure>
+        </div>
+        <div class="cards2">
+          <div class="gcard">
+            <h3 class="h-s">Pole ochronne</h3>
+            <div class="clear"><span class="clear-box"><Logo /></span></div>
+            <p>Wokół znaku zostawiamy wolne pole równe połowie jego wysokości. Nic nie może w nie wchodzić: tekst, krawędź, inne logo.</p>
+          </div>
+          <div class="gcard">
+            <h3 class="h-s">Minimalny rozmiar</h3>
+            <div class="sizes"><span style="height:48px"><Logo /></span><span style="height:32px"><Logo /></span><span style="height:24px"><Logo /></span></div>
+            <p>Ekran: min. 24 px wysokości. Druk: min. 8 mm. Poniżej tych rozmiarów (favikona, ikona aplikacji) potrzebna jest uproszczona wersja znaku - do przygotowania przez projektanta.</p>
+          </div>
+        </div>
+        <h3 class="h-s sub">Nie robimy</h3>
+        <div class="donts">
+          <figure><span class="d d-stretch"><Logo /></span><figcaption>Nie rozciągamy</figcaption></figure>
+          <figure><span class="d d-rotate"><Logo /></span><figcaption>Nie obracamy</figcaption></figure>
+          <figure><span class="d d-color"><Logo /></span><figcaption>Nie zmieniamy kolorów</figcaption></figure>
+          <figure><span class="d d-shadow"><Logo /></span><figcaption>Bez cieni i efektów</figcaption></figure>
+          <figure><span class="d d-low"><Logo /></span><figcaption>Bez słabego kontrastu</figcaption></figure>
+        </div>
+      </section>
+
+      <!-- KOLORY -->
+      <section id="kolory" class="g-sec">
+        <h2 class="h-l">Kolory</h2>
+        <p>Minimal Premium Light: dużo jasnego, spokojnego tła, grafit dla treści, szałwia jako jedyny akcent. Kolory funkcyjne pojawiają się tylko tam, gdzie coś znaczą.</p>
+        <div class="share" aria-label="Proporcje kolorów">
+          {core.map((c) => <span style={`flex:${parseInt(c.share || '1')};background:${c.hex}`} title={`${c.name} ${c.share}`}></span>)}
+        </div>
+        <h3 class="h-s sub">Paleta podstawowa</h3>
+        <div class="sw-grid">
+          {core.map((c) => (
+            <div class="sw">
+              <span class="chip-c" style={`background:${c.hex}`}></span>
+              <strong>{c.name}</strong>
+              <code>{c.hex} · RGB {rgb(c.hex)}</code>
+              <code>{c.token}</code>
+              <p>{c.role}</p>
+            </div>
+          ))}
+        </div>
+        <h3 class="h-s sub">Odcienie pochodne</h3>
+        <div class="sw-grid">
+          {derived.map((c) => (
+            <div class="sw"><span class="chip-c" style={`background:${c.hex}`}></span><strong>{c.name}</strong><code>{c.hex} · {c.token}</code><p>{c.role}</p></div>
+          ))}
+        </div>
+        <h3 class="h-s sub">Kolory funkcyjne</h3>
+        <div class="sw-grid">
+          {functional.map((c) => (
+            <div class="sw"><span class="chip-c" style={`background:${c.hex}`}></span><strong>{c.name}</strong><code>{c.hex}</code><p>{c.role}</p></div>
+          ))}
+        </div>
+        <p class="note">Zielony zawsze znaczy „dzwoń / tak”, czerwony „rozłącz / nie”. Nie używamy ich dekoracyjnie - użytkownik uczy się ich znaczenia na urządzeniu.</p>
+        <h3 class="h-s sub">Wykończenia ZEANO Pocket</h3>
+        <div class="fin">
+          {finishes.map((f) => (
+            <div class="fin-i"><Device variant={f.id} view="front" sizes="(max-width: 620px) 80vw, 25vw" /><strong>{f.pl}</strong><span>{f.en} · obudowa {f.body} · przyciski {f.buttons}</span></div>
+          ))}
+        </div>
+        <h3 class="h-s sub">Kontrast (WCAG 2.2)</h3>
+        <table class="gtable">
+          <thead><tr><th>Para</th><th>Zastosowanie</th><th>Kontrast</th><th>Ocena</th></tr></thead>
+          <tbody>
+            {pairs.map(([fg, bg, use]) => {
+              const r = contrast(fg, bg);
+              return <tr><td><span class="pair" aria-hidden="true" style={`color:${fg};background:${bg}`}></span></td><td>{use}</td><td>{r.toFixed(2)}:1</td><td class:list={['grade', { bad: r < 3 }]}>{grade(r)}</td></tr>;
+            })}
+          </tbody>
+        </table>
+      </section>
+
+      <!-- TYPOGRAFIA -->
+      <section id="typografia" class="g-sec">
+        <h2 class="h-l">Typografia</h2>
+        <div class="cards3">
+          {[type.display, type.body, type.device].map((f, i) => (
+            <div class="gcard font">
+              <span class:list={['aa', `aa-${i}`]}>Aa</span>
+              <h3 class="h-s">{f.family}</h3>
+              <code>{f.weights}</code>
+              <p>{f.use}</p>
+            </div>
+          ))}
+        </div>
+        <h3 class="h-s sub">Skala</h3>
+        <div class="scale">
+          {type.scale.map((s) => (
+            <div class="sc-row">
+              <div class="sc-meta"><strong>{s.name}</strong><code>{s.size} · {s.lh} · {s.ls}</code></div>
+              <p class:list={['sc-sample', s.cls]}>{s.sample}</p>
+            </div>
+          ))}
+        </div>
+        <ul class="rules">
+          <li>Nagłówki: Manrope 600, ciasne odstępy (-0,035 em), pisane zdaniowo. Druga myśl w nagłówku w kolorze Text Soft.</li>
+          <li>Tekst: Inter 400, 16 px, interlinia 1,6, długość wiersza do ok. 65 znaków.</li>
+          <li>Bez wersalików w tekście i nagłówkach (wyjątek: nazwa ZEANO). Bez małych etykiet nad nagłówkami.</li>
+          <li>Polskie cudzysłowy „…”, w angielskim “…”. Nie używamy długiej pauzy - zawsze zwykły łącznik (-) ze spacjami.</li>
+        </ul>
+      </section>
+
+      <!-- KSZTAŁTY -->
+      <section id="ksztalty" class="g-sec">
+        <h2 class="h-l">Kształty i siatka</h2>
+        <div class="radii">
+          {shape.radius.map((r) => (
+            <div class="rad"><span style={`border-radius:${Math.min(r.px, 44)}px`}></span><strong>{r.px === 999 ? 'Pigułka' : `${r.px} px`}</strong><code>{r.token}</code><p>{r.use}</p></div>
+          ))}
+        </div>
+        <table class="gtable">
+          <tbody>
+            <tr><td>Maksymalna szerokość treści</td><td>{shape.layout.maxWidth} px</td></tr>
+            <tr><td>Margines boczny</td><td>{shape.layout.gutter} (płynnie)</td></tr>
+            <tr><td>Odstęp między sekcjami</td><td>{shape.layout.section} (płynnie)</td></tr>
+            <tr><td>Minimalny obszar dotyku</td><td>{shape.layout.tapTarget} × {shape.layout.tapTarget} px</td></tr>
+            <tr><td>Telefon</td><td>Siatki kart zamieniają się w poziome karuzele (karta 84% szerokości)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- KOMPONENTY -->
+      <section id="komponenty" class="g-sec">
+        <h2 class="h-l">Komponenty</h2>
+        <div class="comp">
+          <div class="comp-row"><a class="btn btn-primary" href="#komponenty">Przycisk główny <span class="arrow" aria-hidden="true">→</span></a><code>.btn .btn-primary - jedna główna akcja na widok</code></div>
+          <div class="comp-row"><a class="btn btn-ghost" href="#komponenty">Przycisk drugorzędny</a><code>.btn .btn-ghost</code></div>
+          <div class="comp-row"><a class="btn btn-link" href="#komponenty">Link z akcją <span class="arrow" aria-hidden="true">→</span></a><code>.btn .btn-link</code></div>
+          <div class="comp-row"><button class="btn" disabled>Niedostępne</button><code>disabled - zawsze z wyjaśnieniem obok</code></div>
+          <div class="comp-row"><input class="input" placeholder="Twój adres e-mail" aria-label="Przykładowe pole" /><code>.input - etykieta zawsze nad polem lub dla czytnika</code></div>
+          <div class="comp-row"><label class="check"><input type="checkbox" /> <span>Pole wyboru z pełnym opisem</span></label><code>.check - zgody zawsze niezaznaczone</code></div>
+          <div class="comp-row"><div class="gcard mini"><strong>Karta</strong><p>Pure White, obrys Mist Grey, promień 20-32 px.</p></div><code>.card</code></div>
+        </div>
+      </section>
+
+      <!-- OBRAZY -->
+      <section id="obrazy" class="g-sec">
+        <h2 class="h-l">Rendery i obrazy</h2>
+        <div class="imgs">
+          <Device variant="kreda" view="hero" sizes="(max-width: 620px) 90vw, 30vw" />
+          <Device variant="grafit" view="message" sizes="(max-width: 620px) 90vw, 30vw" />
+          <Device variant="szalwia" view="side" sizes="(max-width: 620px) 90vw, 30vw" />
+        </div>
+        <div class="cards2">
+          <div class="gcard yes"><h3 class="h-s">Tak</h3><ul>
+            <li>Rendery prawdziwego urządzenia (Blender, model obudowy).</li>
+            <li>Na ekranie prawdziwy interfejs z firmware (symulator).</li>
+            <li>Miękkie, studyjne światło, przezroczyste tło, delikatny cień.</li>
+            <li>Sceny z codzienności: rozmowa, przypomnienie, wiadomość od bliskich.</li>
+          </ul></div>
+          <div class="gcard no"><h3 class="h-s">Nie</h3><ul>
+            <li>Zdjęcia stockowe, ilustracje i makiety zamiast produktu.</li>
+            <li>Konteksty medyczne, szpitalne, „opiekuńcze” stereotypy.</li>
+            <li>Ekrany z dawną nazwą projektu lub danymi testowymi.</li>
+            <li>Mocne efekty, neony, odbicia, przesadna perspektywa.</li>
+          </ul></div>
+        </div>
+        <p class="note">Źródła: <code>brand/render/render_device.py</code>, ekrany <code>brand/ui/</code>, eksport do WebP <code>brand/render/finish.mjs</code>.</p>
+      </section>
+
+      <!-- RUCH -->
+      <section id="ruch" class="g-sec">
+        <h2 class="h-l">Ruch</h2>
+        <p>Spokojny i celowy. Animacja pomaga zrozumieć, co się dzieje - nigdy nie popisuje się sama sobą.</p>
+        <table class="gtable">
+          <tbody>
+            <tr><td>Krzywa</td><td><code>{shape.motion.ease}</code></td></tr>
+            <tr><td>Pojawianie się sekcji</td><td>{shape.motion.reveal}, przesunięcie 24-28 px w górę</td></tr>
+            <tr><td>Hover, zmiany stanu</td><td>{shape.motion.hover}</td></tr>
+            <tr><td>Unoszenie produktu</td><td>{shape.motion.float}, 12-14 px</td></tr>
+            <tr><td>Ograniczenie ruchu</td><td>Gdy system ma włączone „ogranicz ruch”, wyłączamy animacje.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- TON -->
+      <section id="ton" class="g-sec">
+        <h2 class="h-l">Ton komunikacji</h2>
+        <ul class="rules">
+          <li>Naturalnie i zrozumiale - jak życzliwa osoba, nie jak instrukcja.</li>
+          <li>Spokojnie i pewnie, bez wykrzykników i obietnic bez pokrycia.</li>
+          <li>Przyjaźnie, ale nie poufale. Bez zdrobnień i infantylizacji.</li>
+          <li>Pełne słowa zamiast skrótów i żargonu. Krótkie zdania.</li>
+          <li>Mówimy o ludziach i sytuacjach, nie o „użytkownikach” i „funkcjonalnościach”.</li>
+        </ul>
+        <table class="gtable voice">
+          <thead><tr><th>Tak</th><th>Nie</th></tr></thead>
+          <tbody>{voice.map(([y, n]) => <tr><td>{y}</td><td>{n}</td></tr>)}</tbody>
+        </table>
+      </section>
+
+      <!-- DOSTĘPNOŚĆ -->
+      <section id="dostepnosc" class="g-sec">
+        <h2 class="h-l">Dostępność</h2>
+        <ul class="rules">
+          <li>Kontrast tekstu min. 4,5:1 (duży tekst min. 3:1). Stone Grey nie służy do tekstu.</li>
+          <li>Obszar dotyku min. 44 × 44 px. Elementy interaktywne mają widoczny fokus.</li>
+          <li>Każdy obraz ma opis alternatywny; dekoracje są ukryte przed czytnikami.</li>
+          <li>Strona działa z klawiatury i ma przycisk powiększania tekstu (AA).</li>
+          <li>Informacja nigdy nie jest przekazywana tylko kolorem - zawsze też słowem lub ikoną.</li>
+          <li>Na urządzeniu: duży tekst, tryb wysokiego kontrastu, filtr drżenia dłoni, tryb jednego przycisku.</li>
+        </ul>
+      </section>
+
+      <!-- ZASADY -->
+      <section id="zasady" class="g-sec">
+        <h2 class="h-l">Zasady strony</h2>
+        <ul class="rules">
+          <li>Sekcje zaczynamy od nagłówka - bez małych etykiet nad nim i bez ozdobnych badge'y.</li>
+          <li>Każdy tekst istnieje po polsku i po angielsku (<code>src/views/*.astro</code>).</li>
+          <li>Jedna główna akcja na ekran: zapis na listę oczekujących.</li>
+          <li>Produkt pokazujemy renderami, nie rysunkami.</li>
+          <li>Kolory, odstępy i promienie bierzemy z tokenów - nie wpisujemy wartości „na oko”.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .g-hero .wrap { display: grid; gap: 22px; }
+  .g-logo :global(.logo) { height: 44px; }
+  .meta { font-size: .9375rem; color: var(--text-2); }
+  .meta a { color: var(--charcoal); }
+
+  .g-grid { display: grid; grid-template-columns: 200px 1fr; gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(72px, 10vw, 140px); }
+  .g-toc { position: sticky; top: 104px; align-self: start; }
+  .g-toc ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: s; }
+  .g-toc li { counter-increment: s; }
+  .g-toc a { display: block; padding: 6px 0; font-size: .9375rem; color: var(--text-2); text-decoration: none; }
+  .g-toc a::before { content: counter(s, decimal-leading-zero) '  '; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .g-toc a:hover { color: var(--charcoal); }
+  .g-body { min-width: 0; display: grid; gap: clamp(72px, 9vw, 120px); }
+  .g-sec { display: grid; gap: 20px; }
+  .g-sec > p, .gcard p, .rules li, .note { color: var(--text-2); }
+  .sub { margin-top: 20px; }
+  .note { font-size: .9375rem; padding: 14px 18px; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-s); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8125rem; color: var(--text-2); }
+
+  .cards2, .cards3 { display: grid; gap: 12px; }
+  .cards2 { grid-template-columns: 1fr 1fr; }
+  .cards3 { grid-template-columns: repeat(3, 1fr); }
+  .gcard { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 24px; display: grid; gap: 10px; align-content: start; }
+  .gcard ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; color: var(--text-2); }
+  .gcard.yes { border-top: 4px solid #2F7A55; }
+  .gcard.no { border-top: 4px solid #B0352D; }
+  .gcard.mini { padding: 18px; max-width: 280px; }
+
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags li { padding: 8px 16px; border-radius: 999px; background: var(--sage); font-size: .9375rem; }
+  .tags-no li { background: var(--pure-white); border: 1px solid var(--line); color: var(--text-2); text-decoration: line-through; text-decoration-color: var(--stone); }
+
+  .gtable { width: 100%; border-collapse: collapse; font-size: .9375rem; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
+  .gtable th, .gtable td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .gtable th { font-weight: 600; background: var(--soft-white); }
+  .gtable tr:last-child td { border-bottom: 0; }
+  .gtable td { color: var(--text-2); }
+  .gtable td strong { color: var(--charcoal); }
+  .voice td:first-child { color: var(--charcoal); }
+  .voice td:last-child { text-decoration: line-through; text-decoration-color: rgba(176, 53, 45, .5); }
+  .pair::before { content: 'Aa'; }
+  .pair { display: inline-grid; place-items: center; width: 52px; height: 36px; border-radius: 8px; font-weight: 700; border: 1px solid var(--line); }
+  .grade { font-weight: 600; color: #2F7A55; }
+  .grade.bad { color: #B0352D; }
+
+  .logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .lg { margin: 0; border-radius: var(--radius-m); padding: 40px 24px 18px; display: grid; gap: 28px; justify-items: center; border: 1px solid var(--line); }
+  .lg :global(.logo) { height: 48px; }
+  .lg figcaption { font-size: .8125rem; }
+  .lg-light { background: var(--soft-white); }
+  .lg-dark { background: var(--charcoal); color: var(--soft-white); }
+  .lg-dark :global(.logo) { color: var(--soft-white); }
+  .lg-dark figcaption { color: #C9C9C2; }
+  .lg-sage { background: var(--sage); }
+  .clear { display: grid; place-items: center; padding: 20px 0; }
+  .clear-box { display: inline-block; padding: 22px; outline: 1.5px dashed var(--sage-deep); outline-offset: 0; background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(154,166,147,.18) 6px 7px); border-radius: 6px; }
+  .clear-box :global(.logo) { height: 44px; background: var(--pure-white); box-shadow: 0 0 0 1px var(--line); }
+  .sizes { display: flex; align-items: flex-end; gap: 24px; padding: 20px 0; }
+  .sizes span { display: block; }
+  .sizes :global(.logo) { height: 100%; }
+  .donts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .donts figure { margin: 0; display: grid; gap: 10px; text-align: center; font-size: .8125rem; color: var(--text-2); }
+  .d { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-s); position: relative; overflow: hidden; }
+  .d::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), rgba(176,53,45,.7) 50%, transparent calc(50% + 1px)); }
+  .d :global(.logo) { height: 26px; }
+  .d-stretch :global(.logo) { transform: scaleX(1.5); }
+  .d-rotate :global(.logo) { transform: rotate(-14deg); }
+  .d-color :global(.logo) { color: #6d4cff; }
+  .d-shadow :global(.logo) { filter: drop-shadow(3px 4px 2px rgba(0,0,0,.45)); }
+  .d-low { background: #CFCFC8; }
+  .d-low :global(.logo) { color: #B9B9B1; }
+
+  .share { display: flex; height: 56px; border-radius: var(--radius-s); overflow: hidden; border: 1px solid var(--line); }
+  .sw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .sw { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px; display: grid; gap: 4px; align-content: start; }
+  .sw p { font-size: .875rem; color: var(--text-2); margin-top: 4px; }
+  .chip-c { height: 84px; border-radius: 12px; border: 1px solid rgba(36,37,34,.08); margin-bottom: 8px; }
+  .fin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .fin-i { display: grid; gap: 4px; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 12px 16px 18px; }
+  .fin-i span { font-size: .8125rem; color: var(--text-2); }
+
+  .font .aa { font-size: 64px; line-height: 1; letter-spacing: -.03em; }
+  .aa-0 { font-family: var(--font-display); font-weight: 600; }
+  .aa-1 { font-family: var(--font-body); }
+  .aa-2 { font-family: 'Atkinson Hyperlegible', Verdana, sans-serif; font-weight: 700; }
+  .scale { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); }
+  .sc-row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: baseline; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .sc-row:last-child { border-bottom: 0; }
+  .sc-meta { display: grid; gap: 2px; }
+  .sc-sample { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .sc-sample.h-xl, .sc-sample.h-l, .sc-sample.h-m { font-family: var(--font-display); font-weight: 600; letter-spacing: -.035em; line-height: 1.04; }
+  .sc-sample.h-s { font-family: var(--font-display); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+  .sc-sample.body { font-size: 1rem; }
+  .sc-sample.small { font-size: .875rem; color: var(--text-2); }
+  .rules { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+
+  .radii { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .rad { display: grid; gap: 4px; }
+  .rad span { height: 80px; background: var(--sage); border: 1px solid var(--sage-deep); margin-bottom: 8px; }
+  .rad p { font-size: .8125rem; color: var(--text-2); }
+
+  .comp { background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); }
+  .comp-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .comp-row:last-child { border-bottom: 0; }
+  .comp-row > :first-child { justify-self: start; }
+  .comp-row .input { max-width: 320px; }
+
+  .imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .imgs :global(.device) { background: radial-gradient(circle at 50% 55%, #fff, #E9E9E5 85%); border-radius: var(--radius-m); }
+
+  @media (max-width: 900px) {
+    .g-grid { grid-template-columns: 1fr; }
+    .g-toc { position: static; background: var(--pure-white); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 16px 20px; }
+    .g-toc ol { grid-template-columns: 1fr 1fr; }
+    .cards3, .logos { grid-template-columns: 1fr; }
+    .sw-grid, .fin { grid-template-columns: 1fr 1fr; }
+    .radii { grid-template-columns: repeat(3, 1fr); }
+    .donts { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .cards2, .imgs, .fin { grid-template-columns: 1fr; }
+    .sc-row, .comp-row { grid-template-columns: 1fr; gap: 10px; }
+    .radii { grid-template-columns: 1fr 1fr; }
+    .donts { grid-template-columns: 1fr 1fr; }
+    .gtable { font-size: .875rem; }
+    .gtable th, .gtable td { padding: 12px; }
+  }
+</style>

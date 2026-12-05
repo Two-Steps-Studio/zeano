@@ -1,0 +1,188 @@
+---
+// 360° product viewer: drag, swipe, arrow keys, a slider and quick-view buttons.
+// Frames: public/spin/<variant>/NN.webp (brand/render/spin.sh + finish-spin.mjs).
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { variants } from '../data/site';
+import { langFromUrl } from '../i18n';
+
+interface Props { variant?: string }
+const { variant = 'kreda' } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const dir = join(process.cwd(), 'public', 'spin', variant);
+const frames = existsSync(dir) ? readdirSync(dir).filter((f) => /^\d+\.webp$/.test(f)).length : 0;
+const T = {
+  pl: {
+    label: 'Podgląd 360° ZEANO Pocket. Przeciągnij albo użyj strzałek, aby obrócić.',
+    hint: 'Przeciągnij, aby obrócić', slider: 'Obrót urządzenia',
+    prev: 'Obróć w lewo', next: 'Obróć w prawo',
+    views: [['Przód', 0], ['Bok z gniazdami', 0.25], ['Tył', 0.5], ['Bok z pokrętłem', 0.75]],
+    alt: (v: string, a: string) => `ZEANO Pocket w kolorze ${v}, ${a}`,
+    angles: ['widok z przodu', 'widok z lewego boku: gniazda USB-C', 'widok z tyłu: kratka głośnika', 'widok z prawego boku: pokrętło głośności'],
+  },
+  en: {
+    label: '360° view of ZEANO Pocket. Drag or use the arrow keys to rotate.',
+    hint: 'Drag to rotate', slider: 'Device rotation',
+    prev: 'Rotate left', next: 'Rotate right',
+    views: [['Front', 0], ['Port side', 0.25], ['Back', 0.5], ['Dial side', 0.75]],
+    alt: (v: string, a: string) => `ZEANO Pocket in ${v}, ${a}`,
+    angles: ['front view', 'left side: USB-C ports', 'back view: speaker grille', 'right side: volume dial'],
+  },
+}[lang];
+const names = Object.fromEntries(variants.map((v) => [v.id, v.name[lang]]));
+---
+{frames > 0 && (
+  <div
+    class="spin"
+    data-spin
+    data-variant={variant}
+    data-frames={frames}
+    data-names={JSON.stringify(names)}
+    data-angles={JSON.stringify(T.angles)}
+    data-alt={T.alt('{v}', '{a}')}
+  >
+    <div class="view" tabindex="0" role="img" aria-label={T.label} data-spin-view>
+      <img data-spin-img src={`/spin/${variant}/00.webp`} alt={T.alt(names[variant], T.angles[0])} width="960" height="720" draggable="false" fetchpriority="high" />
+      <span class="hint" data-spin-hint aria-hidden="true"><span class="hint-ico">⟷</span>{T.hint}</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="nav" data-spin-step="-1" aria-label={T.prev}>‹</button>
+      <input type="range" min="0" max={frames - 1} value="0" step="1" data-spin-range aria-label={T.slider} />
+      <button type="button" class="nav" data-spin-step="1" aria-label={T.next}>›</button>
+    </div>
+    <div class="views" role="group">
+      {T.views.map(([name, at], i) => (
+        <button type="button" class:list={['vchip', { on: i === 0 }]} data-spin-to={Math.round((at as number) * frames)}>{name}</button>
+      ))}
+    </div>
+  </div>
+)}
+
+<style>
+  .spin { display: grid; gap: 14px; width: 100%; }
+  .view { position: relative; cursor: grab; touch-action: pan-y; user-select: none; outline: none; border-radius: var(--radius-l); }
+  .view:focus-visible { box-shadow: 0 0 0 3px var(--charcoal); }
+  .view.dragging { cursor: grabbing; }
+  .view img { width: 100%; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
+  .hint {
+    position: absolute; left: 50%; bottom: 6%; translate: -50% 0;
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.85); border: 1px solid var(--line); font-size: .8125rem; color: var(--text-2);
+    backdrop-filter: blur(6px); transition: opacity .5s var(--ease); pointer-events: none;
+  }
+  .hint.gone { opacity: 0; }
+  .hint-ico { font-size: 1rem; color: var(--charcoal); }
+  .controls { display: grid; grid-template-columns: 44px 1fr 44px; gap: 12px; align-items: center; padding-inline: 8px; }
+  .nav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--pure-white); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: border-color .25s; }
+  .nav:hover { border-color: var(--charcoal); }
+  input[type='range'] { width: 100%; accent-color: var(--charcoal); height: 44px; }
+  .views { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .vchip { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--pure-white); font-size: .875rem; cursor: pointer; transition: all .25s var(--ease); }
+  .vchip:hover { border-color: var(--charcoal); }
+  .vchip.on { background: var(--charcoal); color: var(--soft-white); border-color: var(--charcoal); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spin]').forEach((root) => {
+    const n = Number(root.dataset.frames);
+    const view = root.querySelector<HTMLElement>('[data-spin-view]')!;
+    const img = root.querySelector<HTMLImageElement>('[data-spin-img]')!;
+    const range = root.querySelector<HTMLInputElement>('[data-spin-range]')!;
+    const hint = root.querySelector<HTMLElement>('[data-spin-hint]');
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-spin-to]')];
+    const names = JSON.parse(root.dataset.names || '{}');
+    const angles: string[] = JSON.parse(root.dataset.angles || '[]');
+    const altTpl = root.dataset.alt || '';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let variant = root.dataset.variant!;
+    let frame = 0;
+    const cache = new Map<string, HTMLImageElement[]>();
+    const src = (v: string, i: number) => `/spin/${v}/${String(i).padStart(2, '0')}.webp`;
+
+    const preload = (v: string) => {
+      if (cache.has(v)) return cache.get(v)!;
+      const list = Array.from({ length: n }, (_, i) => { const im = new Image(); im.decoding = 'async'; im.src = src(v, i); return im; });
+      cache.set(v, list);
+      return list;
+    };
+    const quarter = (i: number) => Math.round(((i % n) / n) * 4) % 4;
+    const show = (i: number) => {
+      frame = ((Math.round(i) % n) + n) % n;
+      img.src = src(variant, frame);
+      range.value = String(frame);
+      img.alt = altTpl.replace('{v}', names[variant] || variant).replace('{a}', angles[quarter(frame)] || '');
+      const q = quarter(frame);
+      chips.forEach((c, k) => c.classList.toggle('on', k === q && Math.abs(frame - Number(c.dataset.spinTo)) <= 2));
+    };
+    const hideHint = () => hint?.classList.add('gone');
+
+    // animate to a frame along the shortest way round
+    let anim = 0;
+    const goTo = (target: number) => {
+      cancelAnimationFrame(anim);
+      let diff = ((target - frame) % n + n) % n;
+      if (diff > n / 2) diff -= n;
+      if (reduce || !diff) { show(target); return; }
+      const start = frame, t0 = performance.now(), dur = Math.min(900, 40 * Math.abs(diff) + 200);
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / dur);
+        const e = 1 - Math.pow(1 - k, 3);
+        show(start + diff * e);
+        if (k < 1) anim = requestAnimationFrame(tick);
+      };
+      anim = requestAnimationFrame(tick);
+    };
+
+    // drag / swipe
+    let dragging = false, startX = 0, startFrame = 0;
+    const px = () => Math.max(6, view.clientWidth / (n * 0.9));
+    view.addEventListener('pointerdown', (e) => {
+      dragging = true; startX = e.clientX; startFrame = frame; cancelAnimationFrame(anim);
+      view.setPointerCapture(e.pointerId); view.classList.add('dragging'); hideHint();
+    });
+    view.addEventListener('pointermove', (e) => { if (dragging) show(startFrame + (e.clientX - startX) / px()); });
+    const end = () => { dragging = false; view.classList.remove('dragging'); };
+    view.addEventListener('pointerup', end);
+    view.addEventListener('pointercancel', end);
+
+    view.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); hideHint(); show(frame - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); hideHint(); show(frame + 1); }
+    });
+    range.addEventListener('input', () => { hideHint(); cancelAnimationFrame(anim); show(Number(range.value)); });
+    root.querySelectorAll<HTMLButtonElement>('[data-spin-step]').forEach((b) =>
+      b.addEventListener('click', () => { hideHint(); goTo(frame + Number(b.dataset.spinStep) * Math.round(n / 8)); }));
+    chips.forEach((c) => c.addEventListener('click', () => { hideHint(); goTo(Number(c.dataset.spinTo)); }));
+
+    // switch finish, keep the angle
+    document.addEventListener('zeano:variant', (e) => {
+      const v = (e as CustomEvent<string>).detail;
+      if (!v || v === variant) return;
+      const list = preload(v);
+      variant = v;
+      const swap = () => show(frame);
+      if (list[frame].complete) swap(); else list[frame].addEventListener('load', swap, { once: true });
+    });
+
+    // load frames when visible, then give one gentle turn as a hint
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      const list = preload(variant);
+      if (reduce) return;
+      Promise.all(list.map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })))).then(() => {
+        if (frame !== 0 || dragging) return;
+        const t0 = performance.now(), dur = 2600;
+        const tick = (t: number) => {
+          if (dragging) return;
+          const k = Math.min(1, (t - t0) / dur);
+          const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+          show(e * n);
+          if (k < 1) anim = requestAnimationFrame(tick); else show(0);
+        };
+        anim = requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.35 });
+    io.observe(view);
+  });
+</script>
