@@ -29,12 +29,17 @@ const year = new Date().getFullYear();
 
   <div class="wrap">
     <div class="bottom">
-      <p>© {year} {owner.name}. {F.rights}</p>
+      <p>© <span data-year>{year}</span> {owner.name}. {F.rights}</p>
       <p class="social">{F.socialSoon}</p>
       <a href="#top" class="to-top">{F.top} <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>
+
+<script is:inline>
+  // The page is built once and can stay online past New Year.
+  document.querySelector('[data-year]').textContent = new Date().getFullYear();
+</script>
 
 <style>
   .site-footer { padding-top: clamp(72px, 9vw, 120px); background: var(--pure-white); border-top: 1px solid var(--line); overflow: hidden; }
